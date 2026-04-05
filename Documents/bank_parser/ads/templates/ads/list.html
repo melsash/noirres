@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ads Monitor</title>
+</head>
+<body>
+
+<h1>Bank Ads</h1>
+
+<form method="get">
+    <select name="bank">
+    <option value="">Все банки</option>
+    <option value="kaspi" {% if selected_bank == "kaspi" %}selected{% endif %}>Kaspi</option>
+    <option value="halyk" {% if selected_bank == "halyk" %}selected{% endif %}>Halyk</option>
+    </select>
+
+    <select name="status">
+    <option value="">Все статусы</option>
+    <option value="NEW" {% if selected_status == "NEW" %}selected{% endif %}>NEW</option>
+    <option value="UPDATED" {% if selected_status == "UPDATED" %}selected{% endif %}>UPDATED</option>
+    <option value="DELETED" {% if selected_status == "DELETED" %}selected{% endif %}>DELETED</option>
+</select>
+
+    <button type="submit">Фильтр</button>
+</form>
+
+<table border="1">
+    <tr>
+        <th>Bank</th>
+        <th>Text</th>
+        <th>Status</th>
+        <th>Date</th>
+        <th>Updated</th>
+    </tr>
+
+    {% for ad in ads %}
+    <tr>
+        <td>{{ ad.bank }}</td>
+        <td>{{ ad.text }}</td>
+        <td>{{ ad.status }}</td>
+        <td>{{ ad.created_at }}</td>
+        <td>{{ ad.updated_at }}</td>
+    </tr>
+    {% endfor %}
+
+</table>
+<script>
+    setTimeout(function(){
+        location.reload();
+    }, 5000); // каждые 5 секунд
+</script>
+</body>
+</html>

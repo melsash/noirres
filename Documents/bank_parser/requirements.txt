@@ -1,0 +1,10 @@
+Django==5.2.1
+requests
+psycopg2-binary
+beautifulsoup4
+celery
+redis
+django-celery-beat
+djangorestframework
+django-cors-headers
+openpyxl

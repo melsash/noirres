@@ -1,0 +1,17 @@
+<h1>📊 Статистика</h1>
+
+<table border="1">
+    <tr>
+        <th>Status</th>
+        <th>Count</th>
+    </tr>
+
+    {% for item in stats %}
+    <tr>
+        <td>{{ item.status }}</td>
+        <td>{{ item.count }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<a href="/">⬅ Назад</a>
