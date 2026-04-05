@@ -1,0 +1,8 @@
+.env
+db.sqlite3
+app.log
+ads_export.xlsx
+celerybeat-schedule
+__pycache__/
+*.pyc
+.venv/
