@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual env
+venv/
+.env
+
+# Database
+*.db
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+
+# Node (если есть фронт)
+node_modules/
+dist/
+
+# IDE
+.vscode/
+.idea/

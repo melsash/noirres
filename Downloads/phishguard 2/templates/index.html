@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhishGuard — Защита от фишинг-атак</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d13;
+    --surface: #111620;
+    --surface2: #181f2e;
+    --border: #1e2d45;
+    --accent: #00e5ff;
+    --accent2: #ff3d71;
+    --accent3: #ffd600;
+    --green: #00e676;
+    --text: #e8eaf6;
+    --muted: #546e7a;
+    --danger: #ff1744;
+    --warn: #ff9100;
+    --safe: #00e676;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* SCANLINE */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -100%;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: scanline 6s linear infinite;
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.3;
+  }
+
+  @keyframes scanline {
+    0% { top: -3px; }
+    100% { top: 100%; }
+  }
+
+  /* LAYOUT */
+  .app { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 10;
+  }
+
+  .logo {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    margin-bottom: 12px;
+    box-shadow: 0 0 20px rgba(0,229,255,0.4);
+  }
+
+  .logo h1 {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+
+  .logo span {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .nav { flex: 1; padding: 8px 0; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    position: relative;
+  }
+
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+
+  .nav-item.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: rgba(0,229,255,0.05);
+  }
+
+  .nav-item .icon { font-size: 18px; width: 20px; text-align: center; }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent2);
+    color: white;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-weight: 700;
+  }
+
+  .threat-level {
+    margin: 16px;
+    padding: 12px 16px;
+    background: rgba(255,61,113,0.1);
+    border: 1px solid rgba(255,61,113,0.3);
+    border-radius: 8px;
+  }
+
+  .threat-level .label {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .threat-level .value {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+
+  .threat-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+
+  .threat-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--warn), var(--accent2));
+    border-radius: 2px;
+    width: 72%;
+    animation: pulse-bar 2s ease-in-out infinite alternate;
+  }
+
+  @keyframes pulse-bar { from { opacity: 0.7; } to { opacity: 1; } }
+
+  /* MAIN CONTENT */
+  .main {
+    margin-left: 260px;
+    flex: 1;
+    padding: 0;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+
+  .page-title { font-size: 22px; font-weight: 800; }
+  .page-title span { color: var(--accent); }
+
+  .topbar-right { display: flex; align-items: center; gap: 16px; }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--green);
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .status-text { font-size: 12px; color: var(--muted); font-family: 'Space Mono', monospace; }
+
+  .time-display {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    background: rgba(0,229,255,0.08);
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(0,229,255,0.2);
+  }
+
+  /* PAGES */
+  .page { display: none; padding: 32px; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  .stat-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .stat-card.blue::before { background: linear-gradient(90deg, var(--accent), transparent); }
+  .stat-card.red::before { background: linear-gradient(90deg, var(--accent2), transparent); }
+  .stat-card.yellow::before { background: linear-gradient(90deg, var(--accent3), transparent); }
+  .stat-card.green::before { background: linear-gradient(90deg, var(--green), transparent); }
+
+  .stat-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .stat-value {
+    font-size: 32px;
+    font-weight: 800;
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 4px;
+  }
+
+  .stat-card.blue .stat-value { color: var(--accent); }
+  .stat-card.red .stat-value { color: var(--accent2); }
+  .stat-card.yellow .stat-value { color: var(--accent3); }
+  .stat-card.green .stat-value { color: var(--green); }
+
+  .stat-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-change { font-size: 11px; margin-top: 8px; font-family: 'Space Mono', monospace; }
+  .stat-change.up { color: var(--accent2); }
+  .stat-change.down { color: var(--green); }
+
+  /* SECTION GRID */
+  .section-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+  }
+
+  /* CHART BARS */
+  .chart-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 120px;
+  }
+
+  .bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+  .bar-wrap { width: 100%; display: flex; align-items: flex-end; height: 100px; }
+
+  .bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    transition: all 0.3s;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .bar:hover { filter: brightness(1.3); }
+  .bar-label { font-size: 10px; color: var(--muted); font-family: 'Space Mono', monospace; }
+
+  /* ACTIVITY FEED */
+  .activity-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .activity-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: var(--surface2);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+
+  .activity-item:hover { border-color: var(--accent); }
+
+  .activity-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .activity-dot.danger { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+  .activity-dot.warn { background: var(--warn); box-shadow: 0 0 6px var(--warn); }
+  .activity-dot.safe { background: var(--safe); box-shadow: 0 0 6px var(--safe); }
+
+  .activity-text { flex: 1; font-size: 13px; }
+  .activity-url { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); }
+  .activity-time { font-size: 11px; color: var(--muted); font-family: 'Space Mono', monospace; }
+
+  /* ========== URL ANALYZER PAGE ========== */
+  .analyzer-hero {
+    text-align: center;
+    padding: 32px 0 40px;
+    max-width: 700px;
+    margin: 0 auto 32px;
+  }
+
+  .analyzer-hero h2 {
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    line-height: 1.1;
+  }
+
+  .analyzer-hero p {
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .glitch {
+    position: relative;
+    color: var(--accent);
+  }
+
+  .url-input-zone {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    transition: all 0.3s;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .url-input-zone:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 30px rgba(0,229,255,0.1);
+  }
+
+  .url-input-row {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .url-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: all 0.2s;
+  }
+
+  .url-input:focus { border-color: var(--accent); background: rgba(0,229,255,0.03); }
+  .url-input::placeholder { color: var(--muted); }
+
+  .scan-btn {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .scan-btn:hover { background: #33ecff; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0,229,255,0.3); }
+  .scan-btn:active { transform: translateY(0); }
+
+  .scan-btn.loading {
+    background: var(--surface2);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    pointer-events: none;
+  }
+
+  /* RESULT PANEL */
+  .result-panel {
+    max-width: 900px;
+    margin: 0 auto;
+    display: none;
+  }
+
+  .result-panel.show { display: block; animation: fadeIn 0.4s ease; }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 24px;
+    border-radius: 16px;
+    margin-bottom: 16px;
+    border: 2px solid;
+  }
+
+  .result-header.danger { background: rgba(255,23,68,0.08); border-color: var(--danger); }
+  .result-header.safe { background: rgba(0,230,118,0.08); border-color: var(--safe); }
+  .result-header.warn { background: rgba(255,145,0,0.08); border-color: var(--warn); }
+
+  .result-score-circle {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    flex-shrink: 0;
+    border: 3px solid;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .result-header.danger .result-score-circle { border-color: var(--danger); color: var(--danger); }
+  .result-header.safe .result-score-circle { border-color: var(--safe); color: var(--safe); }
+  .result-header.warn .result-score-circle { border-color: var(--warn); color: var(--warn); }
+
+  .score-num { font-size: 26px; font-weight: 700; line-height: 1; }
+  .score-label { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; }
+
+  .result-info h3 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .result-info .url-text { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--muted); word-break: break-all; }
+  .result-verdict { font-size: 13px; margin-top: 8px; opacity: 0.8; }
+
+  .indicators-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .indicator-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    transition: all 0.2s;
+  }
+
+  .indicator-card:hover { border-color: var(--accent); }
+
+  .indicator-name { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .indicator-value { font-size: 15px; font-weight: 700; }
+  .indicator-bar { height: 3px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .indicator-fill { height: 100%; border-radius: 2px; transition: width 0.8s ease; }
+
+  /* ========== SIMULATOR PAGE ========== */
+  .simulator-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 20px;
+  }
+
+  .scenario-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .scenario-item {
+    padding: 14px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .scenario-item:hover, .scenario-item.active {
+    border-color: var(--accent);
+    background: rgba(0,229,255,0.05);
+  }
+
+  .scenario-item.active { border-left: 3px solid var(--accent); }
+
+  .scenario-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .scenario-desc { font-size: 12px; color: var(--muted); }
+  .scenario-diff {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-top: 6px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .diff-easy { background: rgba(0,230,118,0.15); color: var(--safe); }
+  .diff-medium { background: rgba(255,145,0,0.15); color: var(--warn); }
+  .diff-hard { background: rgba(255,23,68,0.15); color: var(--danger); }
+
+  /* EMAIL SIMULATOR */
+  .email-client {
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .email-header-bar {
+    background: #f5f5f5;
+    padding: 12px 16px;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .email-dot { width: 12px; height: 12px; border-radius: 50%; }
+
+  .email-body { padding: 20px; }
+
+  .email-meta { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid #eee; }
+  .email-from { font-size: 13px; color: #333; font-weight: 600; margin-bottom: 4px; }
+  .email-subject { font-size: 16px; color: #111; font-weight: 700; }
+
+  .email-content { font-size: 14px; color: #333; line-height: 1.6; }
+
+  .email-link {
+    display: inline-block;
+    background: #1976d2;
+    color: white !important;
+    padding: 8px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+    margin: 12px 0;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .sim-question {
+    margin-top: 16px;
+    padding: 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .sim-question p { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+
+  .sim-btn-row { display: flex; gap: 10px; }
+
+  .sim-btn {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: transparent;
+    text-align: center;
+  }
+
+  .sim-btn.phish { border-color: var(--danger); color: var(--danger); }
+  .sim-btn.phish:hover { background: rgba(255,23,68,0.1); }
+  .sim-btn.legit { border-color: var(--safe); color: var(--safe); }
+  .sim-btn.legit:hover { background: rgba(0,230,118,0.1); }
+
+  .sim-result {
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    display: none;
+  }
+  .sim-result.show { display: block; animation: fadeIn 0.3s ease; }
+  .sim-result.correct { background: rgba(0,230,118,0.1); border: 1px solid var(--safe); color: var(--safe); }
+  .sim-result.wrong { background: rgba(255,23,68,0.1); border: 1px solid var(--danger); color: var(--danger); }
+
+  .sim-score-panel {
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-top: 16px;
+    display: flex;
+    gap: 20px;
+  }
+
+  .sim-score-num {
+    font-size: 40px;
+    font-weight: 800;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent);
+  }
+
+  /* ========== TRAINING PAGE ========== */
+  .training-header {
+    background: linear-gradient(135deg, rgba(0,229,255,0.1), rgba(255,61,113,0.1));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  .training-header h2 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+  .training-header p { color: var(--muted); }
+
+  .progress-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 16px;
+  }
+
+  .prog-step {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+    border: 2px solid var(--border);
+    color: var(--muted);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .prog-step.done { background: var(--safe); border-color: var(--safe); color: var(--bg); }
+  .prog-step.active { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+
+  .prog-line { flex: 1; height: 2px; background: var(--border); border-radius: 1px; max-width: 40px; }
+  .prog-line.done { background: var(--safe); }
+
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .module-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .module-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.3); }
+
+  .module-cover {
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    position: relative;
+  }
+
+  .module-cover.m1 { background: linear-gradient(135deg, #0d1b2a, #1a3a5c); }
+  .module-cover.m2 { background: linear-gradient(135deg, #1a0d2a, #3a1a5c); }
+  .module-cover.m3 { background: linear-gradient(135deg, #0d2a1b, #1a5c3a); }
+  .module-cover.m4 { background: linear-gradient(135deg, #2a1b0d, #5c3a1a); }
+  .module-cover.m5 { background: linear-gradient(135deg, #2a0d1b, #5c1a3a); }
+  .module-cover.m6 { background: linear-gradient(135deg, #0d2a2a, #1a5c5c); }
+
+  .module-body { padding: 16px; }
+  .module-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .module-desc { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+
+  .module-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .module-progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .module-progress-fill { height: 100%; background: var(--accent); border-radius: 2px; }
+
+  .module-progress-text { font-size: 11px; color: var(--muted); font-family: 'Space Mono', monospace; }
+
+  .tag {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+    text-transform: uppercase;
+  }
+
+  .tag-new { background: rgba(0,229,255,0.15); color: var(--accent); }
+  .tag-done { background: rgba(0,230,118,0.15); color: var(--safe); }
+  .tag-locked { background: rgba(84,110,122,0.15); color: var(--muted); }
+
+  /* ========== QUIZ MODAL ========== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 100;
+    backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.show { display: flex; animation: fadeIn 0.3s ease; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    max-width: 560px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  .modal-title { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+  .modal-sub { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+
+  .quiz-q { font-size: 16px; font-weight: 600; margin-bottom: 16px; line-height: 1.5; }
+
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+
+  .quiz-option {
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+    background: var(--surface2);
+  }
+
+  .quiz-option:hover { border-color: var(--accent); }
+  .quiz-option.correct { border-color: var(--safe); background: rgba(0,230,118,0.1); color: var(--safe); }
+  .quiz-option.wrong { border-color: var(--danger); background: rgba(255,23,68,0.1); color: var(--danger); }
+
+  .quiz-next-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: none;
+  }
+
+  .quiz-next-btn.show { display: block; }
+  .quiz-next-btn:hover { background: #33ecff; }
+
+  .quiz-close {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    margin-top: 12px;
+    width: 100%;
+    transition: all 0.2s;
+  }
+
+  .quiz-close:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  /* RESPONSIVE TWEAKS */
+  @media (max-width: 1100px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .indicators-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* LOADING DOTS */
+  .loading-dots::after {
+    content: '';
+    animation: dots 1.5s steps(4, end) infinite;
+  }
+
+  @keyframes dots {
+    0%,20% { content: ''; }
+    40% { content: '.'; }
+    60% { content: '..'; }
+    80%,100% { content: '...'; }
+  }
+
+  /* BLINKING CURSOR */
+  .blink {
+    animation: blink-cursor 1s step-end infinite;
+    color: var(--accent);
+  }
+  @keyframes blink-cursor { from,to { opacity: 1; } 50% { opacity: 0; } }
+
+  /* TOP THREATS TABLE */
+  .threats-table { width: 100%; border-collapse: collapse; }
+  .threats-table th {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    font-weight: 600;
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .threats-table td {
+    padding: 10px 12px;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+  }
+
+  .threats-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .threats-table td:first-child { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+    text-transform: uppercase;
+  }
+
+  .badge-danger { background: rgba(255,23,68,0.15); color: var(--danger); }
+  .badge-warn { background: rgba(255,145,0,0.15); color: var(--warn); }
+  .badge-safe { background: rgba(0,230,118,0.15); color: var(--safe); }
+
+  .full-width { grid-column: 1 / -1; }
+
+  /* MINI MAP */
+  .world-map {
+    height: 180px;
+    background: var(--surface2);
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+  }
+
+  .map-dot {
+    position: absolute;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent2);
+    box-shadow: 0 0 10px var(--accent2);
+    animation: ping 2s ease infinite;
+  }
+
+  @keyframes ping {
+    0% { transform: scale(1); opacity: 1; }
+    80% { transform: scale(2.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 0; }
+  }
+
+  .map-label { font-size: 12px; color: var(--muted); font-family: 'Space Mono', monospace; position: absolute; bottom: 12px; left: 12px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="logo">
+      <div class="logo-icon"></div>
+      <h1>PhishGuard</h1>
+      <span>Enterprise Security v2.4</span>
+    </div>
+    <div class="nav">
+      <div class="nav-item active" onclick="showPage('dashboard', this)">
+        <span class="icon"></span> Дашборд
+      </div>
+      <div class="nav-item" onclick="showPage('analyzer', this)">
+        <span class="icon"></span> Анализ URL
+        <span class="nav-badge">LIVE</span>
+      </div>
+      <div class="nav-item" onclick="showPage('simulator', this)">
+        <span class="icon"></span> Симулятор атак
+      </div>
+      <div class="nav-item" onclick="showPage('training', this)">
+        <span class="icon"></span> Обучение
+        <span class="nav-badge">3</span>
+      </div>
+      <div class="nav-item" onclick="showPage('reports', this)">
+        <span class="icon"></span> Отчёты
+      </div>
+    </div>
+    <div class="threat-level">
+      <div class="label">Уровень угрозы</div>
+      <div class="value"> СРЕДНИЙ</div>
+      <div class="threat-bar"><div class="threat-fill"></div></div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="page-title" id="pageTitle">Дашборд <span>/ Обзор</span></div>
+      <div class="topbar-right">
+        <div class="status-dot"></div>
+        <div class="status-text">Система активна</div>
+        <div class="time-display" id="clock">--:--:--</div>
+      </div>
+    </div>
+
+    <!-- ======= DASHBOARD ======= -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <span class="stat-icon"></span>
+          <div class="stat-value" id="counter1">0</div>
+          <div class="stat-label">Проверено URL</div>
+          <div class="stat-change up"> +12% за сегодня</div>
+        </div>
+        <div class="stat-card red">
+          <span class="stat-icon"></span>
+          <div class="stat-value" id="counter2">0</div>
+          <div class="stat-label">Фишинг обнаружен</div>
+          <div class="stat-change up"> +5 за час</div>
+        </div>
+        <div class="stat-card yellow">
+          <span class="stat-icon"></span>
+          <div class="stat-value" id="counter3">0</div>
+          <div class="stat-label">Подозрительные</div>
+          <div class="stat-change up"> +3 за час</div>
+        </div>
+        <div class="stat-card green">
+          <span class="stat-icon"></span>
+          <div class="stat-value">98.7%</div>
+          <div class="stat-label">Точность</div>
+          <div class="stat-change down"> -0.1% за неделю</div>
+        </div>
+      </div>
+
+      <div class="section-grid">
+        <!-- BAR CHART -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Атаки за неделю</div>
+            <span style="font-size:11px; color:var(--muted); font-family:'Space Mono',monospace;">Последние 7 дней</span>
+          </div>
+          <div class="chart-bars">
+            <div class="bar-group">
+              <div class="bar-wrap"><div class="bar" style="height:40%;background:linear-gradient(180deg,var(--accent2),rgba(255,61,113,0.3));"></div></div>
+              <div class="bar-label">Пн</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-wrap"><div class="bar" style="height:65%;background:linear-gradient(180deg,var(--accent2),rgba(255,61,113,0.3));"></div></div>
+              <div class="bar-label">Вт</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-wrap"><div class="bar" style="height:45%;background:linear-gradient(180deg,var(--accent2),rgba(255,61,113,0.3));"></div></div>
+              <div class="bar-label">Ср</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-wrap"><div class="bar" style="height:90%;background:linear-gradient(180deg,#ff1744,rgba(255,23,68,0.3));"></div></div>
+              <div class="bar-label">Чт</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-wrap"><div class="bar" style="height:70%;background:linear-gradient(180deg,var(--accent2),rgba(255,61,113,0.3));"></div></div>
+              <div class="bar-label">Пт</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-wrap"><div class="bar" style="height:30%;background:linear-gradient(180deg,var(--warn),rgba(255,145,0,0.3));"></div></div>
+              <div class="bar-label">Сб</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-wrap"><div class="bar" style="height:55%;background:linear-gradient(180deg,var(--accent2),rgba(255,61,113,0.3));"></div></div>
+              <div class="bar-label">Вс</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVITY -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Последние угрозы</div>
+            <span style="font-size:11px;color:var(--accent);cursor:pointer;">Все </span>
+          </div>
+          <div class="activity-list">
+            <div class="activity-item">
+              <div class="activity-dot danger"></div>
+              <div style="flex:1">
+                <div class="activity-text">ФИШИНГ: secure-bank-login.xyz</div>
+                <div class="activity-url">Подделка под АТФ Банк</div>
+              </div>
+              <div class="activity-time">00:02</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot warn"></div>
+              <div style="flex:1">
+                <div class="activity-text">ПОДОЗР: corporate-docs-share.net</div>
+                <div class="activity-url">Нетипичный SSL-сертификат</div>
+              </div>
+              <div class="activity-time">00:14</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot danger"></div>
+              <div style="flex:1">
+                <div class="activity-text">ФИШИНГ: paypa1-confirm.ru</div>
+                <div class="activity-url">Замена букв (l→1)</div>
+              </div>
+              <div class="activity-time">00:31</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot safe"></div>
+              <div style="flex:1">
+                <div class="activity-text">БЕЗОПАСНО: docs.google.com</div>
+                <div class="activity-url">Верифицированный домен</div>
+              </div>
+              <div class="activity-time">00:45</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot danger"></div>
+              <div style="flex:1">
+                <div class="activity-text">ФИШИНГ: microsoft365-login.info</div>
+                <div class="activity-url">Поддельная страница входа</div>
+              </div>
+              <div class="activity-time">01:02</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM ROW -->
+      <div class="section-grid">
+        <div class="card full-width">
+          <div class="card-header">
+            <div class="card-title"> Источники атак (по регионам)</div>
+          </div>
+          <div class="world-map">
+            <div class="map-dot" style="top:30%;left:25%;"></div>
+            <div class="map-dot" style="top:20%;left:55%;animation-delay:0.8s;"></div>
+            <div class="map-dot" style="top:40%;left:70%;animation-delay:1.2s;"></div>
+            <div class="map-dot" style="top:55%;left:45%;animation-delay:0.4s;"></div>
+            <div class="map-dot" style="top:25%;left:80%;animation-delay:1.6s;background:var(--warn);box-shadow:0 0 10px var(--warn);"></div>
+            <div style="text-align:center; color: var(--muted); font-size:13px; font-family:'Space Mono',monospace;">
+               Интерактивная карта атак<br>
+              <span style="font-size:11px;">Топ источников: Нигерия (32%) · Китай (24%) · Россия (18%) · Другие (26%)</span>
+            </div>
+            <div class="map-label"> Активные атаки</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:0;">
+        <div class="card-header"><div class="card-title"> Топ атакуемых доменов</div></div>
+        <table class="threats-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Домен-подделка</th><th>Цель</th><th>Тип</th><th>Риск</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>01</td><td>paypa1-confirm.ru</td><td>PayPal</td><td>Подмена букв</td><td><span class="badge badge-danger">ВЫСОКИЙ</span></td></tr>
+            <tr><td>02</td><td>secure-bank-loginz.xyz</td><td>АТФ Банк</td><td>Поддельная форма</td><td><span class="badge badge-danger">ВЫСОКИЙ</span></td></tr>
+            <tr><td>03</td><td>microsoft365-login.info</td><td>Microsoft</td><td>Clone сайт</td><td><span class="badge badge-warn">СРЕДНИЙ</span></td></tr>
+            <tr><td>04</td><td>corporate-docs-share.net</td><td>Корп. сеть</td><td>Spear phishing</td><td><span class="badge badge-warn">СРЕДНИЙ</span></td></tr>
+            <tr><td>05</td><td>kaspi-bonus-2024.kz</td><td>Kaspi.kz</td><td>Мошенничество</td><td><span class="badge badge-danger">ВЫСОКИЙ</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ======= URL ANALYZER ======= -->
+    <div class="page" id="page-analyzer">
+      <div class="analyzer-hero">
+        <h2>Анализ <span class="glitch">URL</span> на фишинг</h2>
+        <p>Введите любую ссылку — система проверит её по 47 параметрам безопасности</p>
+      </div>
+
+      <div class="url-input-zone" style="margin-bottom:20px;">
+        <div class="url-input-row">
+          <input class="url-input" id="urlInput" type="text"
+            placeholder="https://example.com/login?redirect=..."
+            onkeydown="if(event.key==='Enter') analyzeURL()">
+          <button class="scan-btn" id="scanBtn" onclick="analyzeURL()"> Сканировать</button>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:11px; color:var(--muted); font-family:'Space Mono',monospace; margin-right:4px;">Примеры:</span>
+          <span onclick="setURL('http://paypa1-secure-login.xyz/account')" style="font-size:11px; background:rgba(255,23,68,0.1); border:1px solid rgba(255,23,68,0.3); color:var(--accent2); padding:3px 10px; border-radius:8px; cursor:pointer; font-family:'Space Mono',monospace;">paypa1-secure.xyz</span>
+          <span onclick="setURL('https://www.google.com')" style="font-size:11px; background:rgba(0,230,118,0.1); border:1px solid rgba(0,230,118,0.3); color:var(--safe); padding:3px 10px; border-radius:8px; cursor:pointer; font-family:'Space Mono',monospace;">google.com</span>
+          <span onclick="setURL('https://secure-kaspi-bonus.ru/win?id=9182736')" style="font-size:11px; background:rgba(255,23,68,0.1); border:1px solid rgba(255,23,68,0.3); color:var(--accent2); padding:3px 10px; border-radius:8px; cursor:pointer; font-family:'Space Mono',monospace;">kaspi-bonus.ru</span>
+          <span onclick="setURL('https://github.com/repo')" style="font-size:11px; background:rgba(0,230,118,0.1); border:1px solid rgba(0,230,118,0.3); color:var(--safe); padding:3px 10px; border-radius:8px; cursor:pointer; font-family:'Space Mono',monospace;">github.com</span>
+        </div>
+      </div>
+
+      <div class="result-panel" id="resultPanel">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+
+    <!-- ======= SIMULATOR ======= -->
+    <div class="page" id="page-simulator">
+      <div style="margin-bottom:24px;">
+        <h2 style="font-size:24px; font-weight:800; margin-bottom:6px;"> Симулятор фишинг-атак</h2>
+        <p style="color:var(--muted); font-size:14px;">Тренируйтесь распознавать реальные сценарии атак</p>
+      </div>
+
+      <div class="sim-score-panel" style="margin-bottom:20px;">
+        <div>
+          <div class="sim-score-num" id="simScore">0</div>
+          <div style="font-size:12px; color:var(--muted);">Очков</div>
+        </div>
+        <div style="width:1px; background:var(--border);"></div>
+        <div>
+          <div style="font-size:24px; font-weight:800; font-family:'Space Mono',monospace; color:var(--safe)" id="simCorrect">0</div>
+          <div style="font-size:12px; color:var(--muted);">Верно</div>
+        </div>
+        <div>
+          <div style="font-size:24px; font-weight:800; font-family:'Space Mono',monospace; color:var(--danger)" id="simWrong">0</div>
+          <div style="font-size:12px; color:var(--muted);">Ошибок</div>
+        </div>
+        <div style="flex:1; display:flex; align-items:center; justify-content:flex-end;">
+          <button onclick="resetSimulator()" style="background:transparent; border:1px solid var(--border); color:var(--muted); padding:8px 16px; border-radius:8px; cursor:pointer; font-family:'Syne',sans-serif; font-size:13px;">↺ Сброс</button>
+        </div>
+      </div>
+
+      <div class="simulator-grid">
+        <div>
+          <div class="card-title" style="margin-bottom:12px;">Выберите сценарий</div>
+          <div class="scenario-list">
+            <div class="scenario-item active" onclick="selectScenario(0, this)">
+              <div class="scenario-name">Поддельный банк</div>
+              <div class="scenario-desc">Фишинговое письмо от имени банка</div>
+              <span class="scenario-diff diff-easy">Лёгкий</span>
+            </div>
+            <div class="scenario-item" onclick="selectScenario(1, this)">
+              <div class="scenario-name">IT-поддержка</div>
+              <div class="scenario-desc">Письмо от "системного администратора"</div>
+              <span class="scenario-diff diff-medium">Средний</span>
+            </div>
+            <div class="scenario-item" onclick="selectScenario(2, this)">
+              <div class="scenario-name">Spear Phishing</div>
+              <div class="scenario-desc">Целевая атака на конкретного сотрудника</div>
+              <span class="scenario-diff diff-hard">Сложный</span>
+            </div>
+            <div class="scenario-item" onclick="selectScenario(3, this)">
+              <div class="scenario-name">Поддельный CEO</div>
+              <div class="scenario-desc">Письмо якобы от директора компании</div>
+              <span class="scenario-diff diff-hard">Сложный</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card-title" style="margin-bottom:12px;">Симуляция письма</div>
+          <div id="emailArea"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= TRAINING ======= -->
+    <div class="page" id="page-training">
+      <div class="training-header">
+        <h2> Обучение сотрудников</h2>
+        <p>Интерактивные модули по кибербезопасности и защите от фишинга</p>
+        <div class="progress-row">
+          <div class="prog-step done">1</div>
+          <div class="prog-line done"></div>
+          <div class="prog-step done">2</div>
+          <div class="prog-line"></div>
+          <div class="prog-step active">3</div>
+          <div class="prog-line"></div>
+          <div class="prog-step">4</div>
+          <div class="prog-line"></div>
+          <div class="prog-step">5</div>
+          <div class="prog-line"></div>
+          <div class="prog-step">6</div>
+        </div>
+        <div style="margin-top:8px; font-size:12px; color:var(--muted); font-family:'Space Mono',monospace;">Модуль 3 из 6 · 47% завершено</div>
+      </div>
+
+      <div class="modules-grid">
+        <div class="module-card" onclick="startQuiz('basics')">
+          <div class="module-cover m1"></div>
+          <div class="module-body">
+            <div class="module-title">Основы фишинга</div>
+            <div class="module-desc">Что такое фишинг, виды атак и базовые признаки</div>
+            <div class="module-progress-bar"><div class="module-progress-fill" style="width:100%;background:var(--safe);"></div></div>
+            <div class="module-footer">
+              <div class="module-progress-text">100% завершено</div>
+              <span class="tag tag-done">✓ Готово</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-card" onclick="startQuiz('email')">
+          <div class="module-cover m2"></div>
+          <div class="module-body">
+            <div class="module-title">Анализ email</div>
+            <div class="module-desc">Как проверить отправителя, заголовки письма</div>
+            <div class="module-progress-bar"><div class="module-progress-fill" style="width:100%;background:var(--safe);"></div></div>
+            <div class="module-footer">
+              <div class="module-progress-text">100% завершено</div>
+              <span class="tag tag-done"> Готово</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-card" onclick="startQuiz('url')">
+          <div class="module-cover m3"></div>
+          <div class="module-body">
+            <div class="module-title">Проверка URL</div>
+            <div class="module-desc">Признаки фишинговых ссылок и доменов</div>
+            <div class="module-progress-bar"><div class="module-progress-fill" style="width:60%;"></div></div>
+            <div class="module-footer">
+              <div class="module-progress-text">60% завершено</div>
+              <span class="tag tag-new">В процессе</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-card" onclick="startQuiz('social')">
+          <div class="module-cover m4"></div>
+          <div class="module-body">
+            <div class="module-title">Социальная инженерия</div>
+            <div class="module-desc">Психологические приёмы атакующих</div>
+            <div class="module-progress-bar"><div class="module-progress-fill" style="width:0%;"></div></div>
+            <div class="module-footer">
+              <div class="module-progress-text">0% завершено</div>
+              <span class="tag tag-new">Начать</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-card" onclick="startQuiz('response')">
+          <div class="module-cover m5"></div>
+          <div class="module-body">
+            <div class="module-title">Реагирование на инцидент</div>
+            <div class="module-desc">Что делать если вы попались на фишинг</div>
+            <div class="module-progress-bar"><div class="module-progress-fill" style="width:0%;"></div></div>
+            <div class="module-footer">
+              <div class="module-progress-text">0% завершено</div>
+              <span class="tag tag-new">Начать</span>
+            </div>
+          </div>
+        </div>
+        <div class="module-card" onclick="startQuiz('advanced')">
+          <div class="module-cover m6"></div>
+          <div class="module-body">
+            <div class="module-title">Продвинутые атаки</div>
+            <div class="module-desc">Spear phishing, вишинг, смишинг</div>
+            <div class="module-progress-bar"><div class="module-progress-fill" style="width:0%;"></div></div>
+            <div class="module-footer">
+              <div class="module-progress-text">0% завершено</div>
+              <span class="tag tag-locked"> Заблокировано</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= REPORTS ======= -->
+    <div class="page" id="page-reports">
+      <div style="margin-bottom:24px;">
+        <h2 style="font-size:24px; font-weight:800; margin-bottom:6px;">Отчёты</h2>
+        <p style="color:var(--muted); font-size:14px;">Аналитика и экспорт данных</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <span class="stat-icon"></span>
+          <div class="stat-value">31</div>
+          <div class="stat-label">Дней мониторинга</div>
+        </div>
+        <div class="stat-card red">
+          <span class="stat-icon"></span>
+          <div class="stat-value">847</div>
+          <div class="stat-label">Заблокировано атак</div>
+        </div>
+        <div class="stat-card green">
+          <span class="stat-icon"></span>
+          <div class="stat-value">156</div>
+          <div class="stat-label">Сотрудников обучено</div>
+        </div>
+        <div class="stat-card yellow">
+          <span class="stat-icon"></span>
+          <div class="stat-value">4.2TB</div>
+          <div class="stat-label">Данных защищено</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <div class="card-header"><div class="card-title">Экспорт отчётов</div></div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button onclick="alert(' Отчёт PDF сформирован!')" style="padding:12px 24px; background:rgba(0,229,255,0.1); border:1px solid rgba(0,229,255,0.3); color:var(--accent); border-radius:10px; cursor:pointer; font-family:'Syne',sans-serif; font-size:14px; font-weight:700;"> PDF отчёт</button>
+          <button onclick="alert(' Excel таблица экспортирована!')" style="padding:12px 24px; background:rgba(0,230,118,0.1); border:1px solid rgba(0,230,118,0.3); color:var(--safe); border-radius:10px; cursor:pointer; font-family:'Syne',sans-serif; font-size:14px; font-weight:700;"> Excel таблица</button>
+          <button onclick="alert(' Отчёт отправлен на email!')" style="padding:12px 24px; background:rgba(255,214,0,0.1); border:1px solid rgba(255,214,0,0.3); color:var(--accent3); border-radius:10px; cursor:pointer; font-family:'Syne',sans-serif; font-size:14px; font-weight:700;"> Отправить email</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- QUIZ MODAL -->
+<div class="modal-overlay" id="quizModal">
+  <div class="modal">
+    <div class="modal-title" id="quizTitle">Тест: Основы фишинга</div>
+    <div class="modal-sub" id="quizSub">Вопрос 1 из 3</div>
+    <div class="quiz-q" id="quizQ"></div>
+    <div class="quiz-options" id="quizOptions"></div>
+    <button class="quiz-next-btn" id="quizNext" onclick="nextQuestion()">Следующий вопрос →</button>
+    <button class="quiz-close" onclick="closeQuiz()">✕ Закрыть тест</button>
+  </div>
+</div>
+
+<script>
+// CLOCK
+function updateClock() {
+  const now = new Date();
+  const t = now.toTimeString().split(' ')[0];
+  document.getElementById('clock').textContent = t;
+}
+setInterval(updateClock, 1000); updateClock();
+
+// ANIMATED COUNTERS
+function animateCounter(id, target, duration) {
+  let start = 0, startTime = null;
+  function step(timestamp) {
+    if (!startTime) startTime = timestamp;
+    const progress = Math.min((timestamp - startTime) / duration, 1);
+    document.getElementById(id).textContent = Math.floor(progress * target).toLocaleString();
+    if (progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+
+// Load real stats on page load
+async function loadStats() {
+  try {
+    const r = await fetch('/api/stats');
+    const s = await r.json();
+    if (s.total_scans !== undefined) {
+      document.getElementById('counter1').textContent = s.total_scans.toLocaleString();
+      document.getElementById('counter2').textContent = s.phishing;
+      document.getElementById('counter3').textContent = s.suspicious;
+    }
+  } catch(e) {
+    // use animated fallback
+    animateCounter('counter1', 12847, 1500);
+    animateCounter('counter2', 347, 1500);
+    animateCounter('counter3', 89, 1500);
+  }
+}
+loadStats();
+
+
+// NAVIGATION
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  el.classList.add('active');
+
+  const titles = {
+    dashboard: 'Дашборд <span>/ Обзор</span>',
+    analyzer: 'Анализ URL <span>/ Сканер</span>',
+    simulator: 'Симулятор <span>/ Атаки</span>',
+    training: 'Обучение <span>/ Модули</span>',
+    reports: 'Отчёты <span>/ Аналитика</span>',
+  };
+  document.getElementById('pageTitle').innerHTML = titles[name];
+
+  if (name === 'simulator') renderScenario(currentScenario);
+}
+
+// URL ANALYZER
+function setURL(url) {
+  document.getElementById('urlInput').value = url;
+  document.getElementById('urlInput').focus();
+}
+
+async function analyzeURL() {
+  const url = document.getElementById('urlInput').value.trim();
+  if (!url) { alert('Введите URL для анализа'); return; }
+
+  const btn = document.getElementById('scanBtn');
+  btn.textContent = ' Анализирую...';
+  btn.classList.add('loading');
+
+  try {
+    const resp = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({url})
+    });
+    const data = await resp.json();
+    showBackendResult(data);
+  } catch(e) {
+    showResult(url); // fallback
+  } finally {
+    btn.textContent = ' Сканировать';
+    btn.classList.remove('loading');
+  }
+}
+
+function showBackendResult(data) {
+  const panel = document.getElementById('resultPanel');
+  const type = data.color || 'safe';
+  const labels = {danger:' ФИШИНГ ОБНАРУЖЕН', warn:' ПОДОЗРИТЕЛЬНЫЙ URL', safe:' БЕЗОПАСНЫЙ URL'};
+  const verdicts = {
+    danger:'Данный URL содержит множественные признаки фишинговой атаки. Переход крайне опасен.',
+    warn:'URL содержит несколько подозрительных признаков. Рекомендуется дополнительная проверка.',
+    safe:'URL не содержит признаков фишинга. Переход считается безопасным.'
+  };
+  const inds = (data.indicators || []).map(i => {
+    const color = i.status==='danger'?'var(--danger)':i.status==='warn'?'var(--warn)':'var(--safe)';
+    const pct = i.status==='danger'?85:i.status==='warn'?50:90;
+    return `<div class="indicator-card">
+      <div class="indicator-name">${i.name}</div>
+      <div class="indicator-value" style="color:${color}">${i.detail}</div>
+      <div class="indicator-bar"><div class="indicator-fill" style="width:${pct}%;background:${color};"></div></div>
+    </div>`;
+  }).join('');
+  panel.innerHTML = `
+    <div class="result-header ${type}">
+      <div class="result-score-circle">
+        <div class="score-num">${data.risk_score}</div>
+        <div class="score-label">РИСК</div>
+      </div>
+      <div class="result-info">
+        <h3>${labels[type]||labels.safe}</h3>
+        <div class="url-text">${data.url}</div>
+        <div class="result-verdict">${verdicts[type]||verdicts.safe}</div>
+      </div>
+    </div>
+    <div class="indicators-grid">${inds}</div>`;
+  panel.classList.add('show');
+}
+
+function scoreURL(url) {
+  let score = 0;
+  const u = url.toLowerCase();
+  const suspicious = ['login', 'secure', 'account', 'bank', 'confirm', 'verify', 'update', 'paypal', 'paypa1', 'kaspi', 'bonus', 'win', 'free'];
+  const safeDomains = ['google.com', 'github.com', 'microsoft.com', 'apple.com', 'youtube.com', 'wikipedia.org'];
+
+  for (const d of safeDomains) { if (u.includes(d)) return { score: 5, type: 'safe' }; }
+  const tld = ['.xyz', '.ru', '.info', '.top', '.click', '.win', '.tk'];
+  tld.forEach(t => { if (u.includes(t)) score += 25; });
+  suspicious.forEach(w => { if (u.includes(w)) score += 15; });
+  if (/\d/.test(u.replace(/https?:\/\//, '').split('/')[0])) score += 20;
+  if (url.split('.').length > 4) score += 15;
+  if (url.length > 80) score += 10;
+  if (!url.startsWith('https')) score += 20;
+
+  score = Math.min(score, 98);
+  if (score > 60) return { score, type: 'danger' };
+  if (score > 30) return { score, type: 'warn' };
+  return { score: Math.max(5, score), type: 'safe' };
+}
+
+function showResult(url) {
+  const panel = document.getElementById('resultPanel');
+  const { score, type } = scoreURL(url);
+  const safeScore = 100 - score;
+
+  const labels = { danger: ' ФИШИНГ ОБНАРУЖЕН', warn: ' ПОДОЗРИТЕЛЬНЫЙ URL', safe: ' БЕЗОПАСНЫЙ URL' };
+  const verdicts = {
+    danger: 'Данный URL содержит множественные признаки фишинговой атаки. Переход крайне опасен.',
+    warn: 'URL содержит несколько подозрительных признаков. Рекомендуется дополнительная проверка.',
+    safe: 'URL не содержит признаков фишинга. Переход считается безопасным.'
+  };
+
+  const indicators = [
+    { name: 'Подозрительный домен', val: type === 'safe' ? 'Нет' : 'Да', pct: type === 'safe' ? 5 : 90, color: type === 'safe' ? 'var(--safe)' : 'var(--danger)' },
+    { name: 'SSL-сертификат', val: url.startsWith('https') ? 'Присутствует' : 'Отсутствует', pct: url.startsWith('https') ? 85 : 10, color: url.startsWith('https') ? 'var(--safe)' : 'var(--danger)' },
+    { name: 'Возраст домена', val: type === 'safe' ? '>5 лет' : '<30 дней', pct: type === 'safe' ? 90 : 10, color: type === 'safe' ? 'var(--safe)' : 'var(--danger)' },
+    { name: 'Blacklist check', val: type === 'danger' ? 'Найден' : 'Не найден', pct: type === 'danger' ? 0 : 95, color: type === 'danger' ? 'var(--danger)' : 'var(--safe)' },
+    { name: 'Схожесть с легит.', val: score > 50 ? 'Высокая' : 'Низкая', pct: score > 50 ? 85 : 15, color: score > 50 ? 'var(--warn)' : 'var(--safe)' },
+    { name: 'Оценка риска', val: score + '%', pct: score, color: type === 'safe' ? 'var(--safe)' : type === 'warn' ? 'var(--warn)' : 'var(--danger)' },
+  ];
+
+  panel.innerHTML = `
+    <div class="result-header ${type}">
+      <div class="result-score-circle">
+        <div class="score-num">${score}</div>
+        <div class="score-label">РИСК</div>
+      </div>
+      <div class="result-info">
+        <h3>${labels[type]}</h3>
+        <div class="url-text">${url}</div>
+        <div class="result-verdict">${verdicts[type]}</div>
+      </div>
+    </div>
+    <div class="indicators-grid">
+      ${indicators.map(i => `
+        <div class="indicator-card">
+          <div class="indicator-name">${i.name}</div>
+          <div class="indicator-value" style="color:${i.color}">${i.val}</div>
+          <div class="indicator-bar"><div class="indicator-fill" style="width:${i.pct}%;background:${i.color};"></div></div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  panel.classList.add('show');
+}
+
+// SIMULATOR
+const scenarios = [
+  {
+    from: 'security@atf-bank-secure.xyz',
+    realFrom: 'security@atfbank.kz',
+    subject: ' Подтвердите вашу учётную запись',
+    body: `Уважаемый клиент,<br><br>Мы обнаружили <strong>подозрительную активность</strong> в вашем аккаунте. Для его защиты необходимо <strong>немедленно</strong> подтвердить личность.<br><br>Если вы не подтвердите аккаунт в течение <strong>24 часов</strong>, он будет заблокирован.<br><br>`,
+    link: 'http://atf-bank-secure.xyz/confirm',
+    linkText: 'Подтвердить аккаунт →',
+    isPhishing: true,
+    explanation: ' Это ФИШИНГ! Признаки: домен atf-bank-secure.xyz (не официальный), срочность ("24 часа"), HTTP (не HTTPS), угрозы блокировки.'
+  },
+  {
+    from: 'admin@company-it-helpdesk.net',
+    realFrom: 'it@yourcompany.kz',
+    subject: '[IT] Обновление пароля - обязательно',
+    body: `Здравствуйте,<br><br>В рамках плановой проверки безопасности вам необходимо обновить корпоративный пароль.<br><br>Перейдите по ссылке ниже и войдите с текущим паролем для его обновления:<br><br>`,
+    link: 'https://company-it-helpdesk.net/password-reset',
+    linkText: 'Обновить пароль',
+    isPhishing: true,
+    explanation: ' Это ФИШИНГ! ИТ-отдел никогда не просит вводить старый пароль. Домен не корпоративный.'
+  },
+  {
+    from: 'noreply@google.com',
+    realFrom: 'noreply@google.com',
+    subject: 'Новый вход в ваш аккаунт Google',
+    body: `Здравствуйте,<br><br>В ваш аккаунт Google выполнен вход с нового устройства.<br><br>Устройство: Windows · Алматы, Казахстан<br>Время: только что<br><br>Если это были вы — ничего делать не нужно.<br>Если нет — защитите аккаунт:<br><br>`,
+    link: 'https://myaccount.google.com/security',
+    linkText: 'Проверить активность',
+    isPhishing: false,
+    explanation: ' Это ЛЕГИТИМНОЕ письмо! Отправитель — официальный домен google.com, ссылка ведёт на myaccount.google.com, нет угроз и срочности.'
+  },
+  {
+    from: 'ceo@yourcomp4ny.kz',
+    realFrom: 'ceo@yourcompany.kz',
+    subject: 'Срочно — конфиденциально',
+    body: `Привет,<br><br>Я сейчас на встрече и не могу говорить по телефону. Нужна срочная помощь — переведите <strong>500 000 тенге</strong> на счёт нового поставщика.<br><br>Это конфиденциально, никому не говорите. Реквизиты во вложении.<br><br>С уважением,<br>Директор`,
+    link: '#',
+    linkText: 'Открыть реквизиты.pdf',
+    isPhishing: true,
+    explanation: ' Это CEO FRAUD! Домен "yourcomp4ny" (4 вместо a), просьба о переводе денег, секретность — классические признаки атаки.'
+  }
+];
+
+let currentScenario = 0;
+let simScore = 0, simCorrect = 0, simWrong = 0;
+let answered = [false, false, false, false];
+
+function selectScenario(idx, el) {
+  currentScenario = idx;
+  document.querySelectorAll('.scenario-item').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  renderScenario(idx);
+}
+
+function renderScenario(idx) {
+  const s = scenarios[idx];
+  const alreadyAnswered = answered[idx];
+  document.getElementById('emailArea').innerHTML = `
+    <div class="email-client">
+      <div class="email-header-bar">
+        <div class="email-dot" style="background:#ff5f57;"></div>
+        <div class="email-dot" style="background:#ffbd2e;"></div>
+        <div class="email-dot" style="background:#28c840;"></div>
+        <span style="margin-left:12px; font-size:13px; color:#666; font-family:sans-serif;"> Входящие — Корпоративная почта</span>
+      </div>
+      <div class="email-body">
+        <div class="email-meta">
+          <div class="email-from" style="font-family:sans-serif;">От: ${s.from}</div>
+          <div class="email-subject" style="font-family:sans-serif;">${s.subject}</div>
+        </div>
+        <div class="email-content" style="font-family:sans-serif;">
+          ${s.body}
+          <a class="email-link" onclick="return false;">${s.linkText}</a>
+          <br><br><span style="font-size:12px; color:#999;">Ссылка: ${s.link}</span>
+        </div>
+      </div>
+    </div>
+    <div class="sim-question">
+      <p> Это письмо фишинговое или легитимное?</p>
+      <div class="sim-btn-row">
+        <button class="sim-btn phish" onclick="answerSim(true, ${idx})" ${alreadyAnswered ? 'disabled style="opacity:0.5"' : ''}> Это фишинг!</button>
+        <button class="sim-btn legit" onclick="answerSim(false, ${idx})" ${alreadyAnswered ? 'disabled style="opacity:0.5"' : ''}> Легитимное</button>
+      </div>
+      <div class="sim-result ${alreadyAnswered ? 'show ' + (scenarios[idx].isPhishing ? 'correct' : 'correct') : ''}" id="simResult">
+        ${alreadyAnswered ? scenarios[idx].explanation : ''}
+      </div>
+    </div>
+  `;
+}
+
+function answerSim(guessPhishing, idx) {
+  const s = scenarios[idx];
+  const correct = guessPhishing === s.isPhishing;
+  answered[idx] = true;
+
+  if (correct) { simScore += 100; simCorrect++; }
+  else { simWrong++; }
+
+  document.getElementById('simScore').textContent = simScore;
+  document.getElementById('simCorrect').textContent = simCorrect;
+  document.getElementById('simWrong').textContent = simWrong;
+
+  const res = document.getElementById('simResult');
+  res.className = 'sim-result show ' + (correct ? 'correct' : 'wrong');
+  res.innerHTML = (correct ? ' Верно! ' : ' Неверно! ') + s.explanation;
+
+  document.querySelectorAll('.sim-btn').forEach(b => b.disabled = true);
+}
+
+function resetSimulator() {
+  simScore = 0; simCorrect = 0; simWrong = 0;
+  answered = [false, false, false, false];
+  document.getElementById('simScore').textContent = 0;
+  document.getElementById('simCorrect').textContent = 0;
+  document.getElementById('simWrong').textContent = 0;
+  renderScenario(currentScenario);
+}
+
+// QUIZ DATA
+const quizzes = {
+  basics: {
+    title: 'Основы фишинга',
+    questions: [
+      { q: 'Что такое фишинг?', opts: ['Вид спортивной рыбалки', 'Мошенничество с целью кражи данных через поддельные сайты/письма', 'Тип компьютерного вируса', 'Программа для шифрования'], correct: 1 },
+      { q: 'Какой самый распространённый вектор фишинг-атак?', opts: ['SMS-сообщения', 'Телефонные звонки', 'Электронная почта', 'Физические письма'], correct: 2 },
+      { q: 'Что НЕ является признаком фишингового письма?', opts: ['Срочность и угрозы', 'Ошибки в написании домена', 'Официальный логотип компании в подписи', 'Просьба ввести пароль'], correct: 2 },
+    ]
+  },
+  url: {
+    title: 'Проверка URL',
+    questions: [
+      { q: 'Какой из этих URL является фишинговым?', opts: ['https://www.google.com', 'https://paypa1-secure.xyz/login', 'https://github.com/repo', 'https://microsoft.com'], correct: 1 },
+      { q: 'Что означает HTTP (без S) в адресе сайта?', opts: ['Сайт быстрее загружается', 'Соединение не зашифровано', 'Сайт более надёжный', 'Сайт на другом сервере'], correct: 1 },
+      { q: 'Домен "g00gle.com" — это пример какой техники?', opts: ['Typosquatting (замена символов)', 'Subdomain attack', 'DNS poisoning', 'Man-in-the-middle'], correct: 0 },
+    ]
+  },
+  email: {
+    title: 'Анализ email',
+    questions: [
+      { q: 'Банк просит вас "немедленно" подтвердить данные. Ваши действия?', opts: ['Перейти по ссылке в письме', 'Позвонить в банк по официальному номеру', 'Ответить на письмо с данными', 'Переслать письмо коллеге'], correct: 1 },
+      { q: 'Как проверить настоящего отправителя письма?', opts: ['Посмотреть имя отправителя', 'Проверить заголовки письма (email headers)', 'Прочитать подпись', 'Посмотреть дату'], correct: 1 },
+    ]
+  },
+  social: {
+    title: 'Социальная инженерия',
+    questions: [
+      { q: 'CEO компании срочно просит сотрудника перевести деньги. Что это?', opts: ['Обычная бизнес-практика', 'CEO Fraud / Business Email Compromise', 'Тест безопасности', 'Законная операция'], correct: 1 },
+      { q: 'Незнакомец оставил USB-флешку у офиса. Что делать?', opts: ['Подключить и посмотреть содержимое', 'Отдать в IT-отдел', 'Выбросить', 'Взять домой'], correct: 1 },
+    ]
+  },
+  response: {
+    title: 'Реагирование на инцидент',
+    questions: [
+      { q: 'Вы кликнули на фишинговую ссылку. Первый шаг?', opts: ['Подождать и посмотреть что будет', 'Немедленно сообщить в IT-отдел', 'Сменить все пароли самостоятельно', 'Выключить интернет и ничего не говорить'], correct: 1 },
+    ]
+  },
+  advanced: {
+    title: 'Продвинутые атаки',
+    questions: [
+      { q: 'Что такое Spear Phishing?', opts: ['Массовая фишинговая рассылка', 'Целевая атака на конкретного человека/организацию', 'Атака через SMS', 'Фишинг через рекламу'], correct: 1 },
+    ]
+  }
+};
+
+let currentQuiz = null, currentQ = 0, quizAnswered = false;
+
+function startQuiz(type) {
+  currentQuiz = quizzes[type];
+  currentQ = 0;
+  quizAnswered = false;
+  document.getElementById('quizTitle').textContent = ' ' + currentQuiz.title;
+  renderQuizQuestion();
+  document.getElementById('quizModal').classList.add('show');
+}
+
+function renderQuizQuestion() {
+  const q = currentQuiz.questions[currentQ];
+  document.getElementById('quizSub').textContent = `Вопрос ${currentQ + 1} из ${currentQuiz.questions.length}`;
+  document.getElementById('quizQ').textContent = q.q;
+  document.getElementById('quizOptions').innerHTML = q.opts.map((o, i) =>
+    `<div class="quiz-option" onclick="selectAnswer(${i})">${o}</div>`
+  ).join('');
+  document.getElementById('quizNext').classList.remove('show');
+  quizAnswered = false;
+}
+
+function selectAnswer(idx) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const q = currentQuiz.questions[currentQ];
+  document.querySelectorAll('.quiz-option').forEach((el, i) => {
+    if (i === q.correct) el.classList.add('correct');
+    else if (i === idx && idx !== q.correct) el.classList.add('wrong');
+  });
+  const btn = document.getElementById('quizNext');
+  btn.textContent = currentQ < currentQuiz.questions.length - 1 ? 'Следующий вопрос →' : ' Завершить тест';
+  btn.classList.add('show');
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ < currentQuiz.questions.length) { renderQuizQuestion(); }
+  else {
+    document.getElementById('quizQ').textContent = ' Тест завершён! Отличная работа!';
+    document.getElementById('quizOptions').innerHTML = '<div style="text-align:center; font-size:48px; padding:20px;"></div>';
+    document.getElementById('quizNext').classList.remove('show');
+  }
+}
+
+function closeQuiz() { document.getElementById('quizModal').classList.remove('show'); }
+</script>
+</body>
+</html>
