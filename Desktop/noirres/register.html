@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — NOIR Fine Dining</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .reg-wrap {
+      min-height: calc(100vh - 68px);
+      display: grid;
+      grid-template-columns: 440px 1fr;
+    }
+
+    /* ── LEFT PANEL ── */
+    .reg-panel {
+      background: linear-gradient(160deg, #0e0c00 0%, #1a1200 60%, #0e0c0a 100%);
+      border-right: 1px solid var(--border);
+      padding: 5rem 3.5rem;
+      display: flex; flex-direction: column; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .reg-panel::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 30% 50%, rgba(201,168,76,.07) 0%, transparent 70%);
+    }
+    .reg-panel__logo {
+      font-family: var(--f-display);
+      font-size: 3.5rem; font-weight: 700;
+      color: var(--gold); letter-spacing: .08em;
+      margin-bottom: 2rem; position: relative;
+    }
+    .reg-panel__title {
+      font-family: var(--f-display);
+      font-size: 1.5rem; font-weight: 400;
+      margin-bottom: 1rem; position: relative;
+    }
+    .reg-panel__title em { color: var(--gold); font-style: italic; }
+    .reg-panel__desc {
+      color: var(--muted); font-size: .88rem;
+      line-height: 1.75; margin-bottom: 2.5rem;
+      position: relative;
+    }
+    .reg-features { display: flex; flex-direction: column; gap: .75rem; position: relative; }
+    .reg-feature {
+      display: flex; align-items: center; gap: .9rem;
+      font-size: .82rem; color: var(--muted);
+    }
+    .reg-feature::before {
+      content: '✦'; color: var(--gold);
+      font-size: .55rem; flex-shrink: 0;
+    }
+
+    /* ── RIGHT FORM ── */
+    .reg-form-wrap {
+      display: flex; align-items: center; justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .reg-form-inner { width: 100%; max-width: 440px; }
+
+    .reg-title {
+      font-family: var(--f-display);
+      font-size: 2.2rem; font-weight: 400; margin-bottom: .4rem;
+    }
+    .reg-subtitle { color: var(--muted); font-size: .88rem; margin-bottom: 2.5rem; }
+
+    .form-group { margin-bottom: 1.3rem; }
+    label {
+      display: block;
+      font-size: .65rem; font-weight: 500;
+      letter-spacing: .2em; text-transform: uppercase;
+      color: var(--dim); margin-bottom: .4rem;
+    }
+    .input-wrap { position: relative; }
+    input {
+      display: block; width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--white);
+      padding: .85rem 2.8rem .85rem 1rem;
+      font-family: var(--f-body); font-size: .9rem; font-weight: 300;
+      outline: none; appearance: none;
+      transition: border-color .25s;
+    }
+    input:focus { border-color: var(--gold); }
+    input.err { border-color: #c4622d; }
+    input.ok  { border-color: #3a7a3a; }
+
+    .field-icon {
+      position: absolute; right: .9rem; top: 50%;
+      transform: translateY(-50%);
+      font-size: .85rem; pointer-events: none;
+      opacity: 0; transition: opacity .2s;
+    }
+    input.ok  ~ .field-icon.ok-icon   { opacity: 1; }
+    input.err ~ .field-icon.err-icon  { opacity: 1; color: #c4622d; }
+
+    .err-msg {
+      color: #c4622d; font-size: .7rem;
+      margin-top: .32rem; display: none;
+    }
+    .err-msg.show { display: block; }
+
+    /* Password strength */
+    .strength-wrap { margin-top: .5rem; }
+    .strength-bar  { height: 3px; background: var(--border); overflow: hidden; margin-bottom: .3rem; }
+    .strength-fill { height: 100%; width: 0%; transition: width .3s, background .3s; }
+    .strength-lbl  { font-size: .68rem; color: var(--dim); }
+
+    /* Password toggle */
+    .pwd-btn {
+      position: absolute; right: .9rem; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      color: var(--dim); font-size: .9rem; z-index: 1;
+      transition: color .2s;
+    }
+    .pwd-btn:hover { color: var(--gold); }
+
+    /* Terms checkbox */
+    .terms-row {
+      display: flex; align-items: flex-start; gap: .75rem;
+      margin-bottom: 1.6rem;
+    }
+    .terms-check-input { display: none; }
+    .terms-check-box {
+      width: 18px; height: 18px; min-width: 18px;
+      background: var(--bg3); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all .2s; margin-top: 2px;
+      font-size: .7rem; font-weight: 700; color: #0e0c0a;
+    }
+    .terms-check-input:checked ~ .terms-check-box {
+      background: var(--gold); border-color: var(--gold);
+    }
+    .terms-text {
+      font-size: .8rem; color: var(--muted);
+      line-height: 1.55; cursor: pointer;
+    }
+    .terms-text a { color: var(--gold); text-decoration: none; }
+    .terms-text a:hover { text-decoration: underline; }
+
+    .reg-submit {
+      display: block; width: 100%;
+      background: var(--gold); color: #0e0c0a;
+      border: none; padding: 1.05rem;
+      font-family: var(--f-body); font-size: .85rem; font-weight: 600;
+      letter-spacing: .14em; text-transform: uppercase;
+      cursor: pointer; transition: background .25s;
+    }
+    .reg-submit:hover { background: var(--gold-lt); }
+
+    .reg-footer {
+      text-align: center; margin-top: 1.5rem;
+      font-size: .8rem; color: var(--dim);
+    }
+    .reg-footer a { color: var(--gold); text-decoration: none; }
+    .reg-footer a:hover { text-decoration: underline; }
+
+    /* Success overlay */
+    .success-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.85); z-index: 500;
+      align-items: center; justify-content: center;
+    }
+    .success-overlay.show { display: flex; }
+    .success-box {
+      background: var(--bg3); border: 1px solid var(--gold);
+      padding: 3rem; text-align: center; max-width: 420px; width: 90%;
+      animation: popIn .4s ease;
+    }
+    @keyframes popIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
+    .success-icon  { font-size: 3rem; margin-bottom: 1rem; }
+    .success-title { font-family: var(--f-display); font-size: 1.6rem; font-weight: 400; color: var(--gold); margin-bottom: .75rem; }
+    .success-text  { color: var(--muted); font-size: .88rem; line-height: 1.7; margin-bottom: 1.5rem; }
+    .success-btn   {
+      display: inline-block;
+      background: var(--gold); color: #0e0c0a; text-decoration: none;
+      padding: .75rem 2rem;
+      font-family: var(--f-body); font-size: .78rem; font-weight: 600;
+      letter-spacing: .12em; text-transform: uppercase;
+    }
+
+    @media (max-width: 860px) {
+      .reg-wrap { grid-template-columns: 1fr; }
+      .reg-panel { display: none; }
+      .reg-form-wrap { padding: 2.5rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header__inner container">
+      <a href="index.html" class="logo"><span class="logo-mark">✦</span><span class="logo-text">NOIR</span></a>
+      <nav class="nav">
+        <ul class="nav__list">
+          <li><a href="index.html"    class="nav__link">Home</a></li>
+          <li><a href="order.html"    class="nav__link">Order</a></li>
+          <li><a href="register.html" class="nav__link nav__link--active">Register</a></li>
+          <li><a href="contact.html"  class="nav__link">Contact</a></li>
+        </ul>
+        <a href="checkout.html" class="btn btn--outline">Checkout</a>
+      </nav>
+      <input type="checkbox" id="mob-toggle" class="mob-toggle" />
+      <label for="mob-toggle" class="burger"><span></span><span></span><span></span></label>
+      <nav class="nav-mob">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="order.html">Order</a></li>
+          <li><a href="register.html">Register</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="reg-wrap">
+
+    <!-- LEFT DECORATIVE PANEL -->
+    <div class="reg-panel">
+      <div class="reg-panel__logo">NOIR</div>
+      <div class="reg-panel__title">Join the<br /><em>NOIR Family</em></div>
+      <p class="reg-panel__desc">
+        Create your account and enjoy exclusive member benefits, personalised offers, and faster ordering every time you visit.
+      </p>
+      <div class="reg-features">
+        <div class="reg-feature">Priority table reservations</div>
+        <div class="reg-feature">Exclusive member discounts</div>
+        <div class="reg-feature">Order history & favourites</div>
+        <div class="reg-feature">Early access to seasonal menus</div>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <div class="reg-form-wrap">
+      <div class="reg-form-inner">
+        <h1 class="reg-title">Create Account</h1>
+        <p class="reg-subtitle">Fill in the form below to register — it only takes a minute.</p>
+
+        <form id="regForm" novalidate>
+
+          <!-- Имя / Name -->
+          <div class="form-group">
+            <label for="rName">Name *</label>
+            <div class="input-wrap">
+              <input type="text" id="rName" placeholder="Aisha Mels" autocomplete="name" />
+              <span class="field-icon ok-icon"></span>
+              <span class="field-icon err-icon"></span>
+            </div>
+            <div class="err-msg" id="err-rName">Name must be at least 2 characters</div>
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label for="rEmail">Email *</label>
+            <div class="input-wrap">
+              <input type="email" id="rEmail" placeholder="you@example.com" autocomplete="email" />
+              <span class="field-icon ok-icon"></span>
+              <span class="field-icon err-icon"></span>
+            </div>
+            <div class="err-msg" id="err-rEmail">Please enter a valid email address</div>
+          </div>
+
+          <!-- Пароль / Password -->
+          <div class="form-group">
+            <label for="rPassword">Password *</label>
+            <div class="input-wrap">
+              <input type="password" id="rPassword" placeholder="At least 8 characters" autocomplete="new-password" />
+              <button type="button" class="pwd-btn" id="togglePwd"></button>
+            </div>
+            <div class="strength-wrap">
+              <div class="strength-bar">
+                <div class="strength-fill" id="strengthFill"></div>
+              </div>
+              <div class="strength-lbl" id="strengthLbl">Enter a password</div>
+            </div>
+            <div class="err-msg" id="err-rPassword">Password must be at least 8 characters</div>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="form-group">
+            <label for="rConfirm">Confirm Password *</label>
+            <div class="input-wrap">
+              <input type="password" id="rConfirm" placeholder="Repeat your password" autocomplete="new-password" />
+              <button type="button" class="pwd-btn" id="toggleConfirm"></button>
+            </div>
+            <div class="err-msg" id="err-rConfirm">Passwords do not match</div>
+          </div>
+
+          <!-- Terms -->
+          <div class="terms-row" onclick="toggleTerms()">
+            <input type="checkbox" class="terms-check-input" id="terms" />
+            <div class="terms-check-box" id="termsBox"></div>
+            <label class="terms-text" for="terms">
+              I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+            </label>
+          </div>
+          <div class="err-msg show" id="err-terms" style="margin-top:-.8rem;margin-bottom:1rem;display:none">
+            Please accept the terms to continue
+          </div>
+
+          <button type="submit" class="reg-submit">Create Account</button>
+        </form>
+
+        <div class="reg-footer">
+          Already have an account? <a href="#">Sign in</a>
+          &nbsp;·&nbsp; <a href="index.html">Back to Home</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-box">
+      <div class="success-icon"></div>
+      <div class="success-title">Welcome to NOIR!</div>
+      <div class="success-text">
+        Your account has been created successfully, <strong id="welcomeName"></strong>.<br />
+        You can now place orders and enjoy exclusive member benefits.
+      </div>
+      <a class="success-btn" href="order.html">Start Ordering</a>
+    </div>
+  </div>
+
+  <script>
+  // ── TERMS TOGGLE ──
+  let termsAccepted = false;
+  function toggleTerms() {
+    termsAccepted = !termsAccepted;
+    const box = document.getElementById('termsBox');
+    box.textContent = termsAccepted ? '✓' : '';
+    box.style.background    = termsAccepted ? 'var(--gold)' : 'var(--bg3)';
+    box.style.borderColor   = termsAccepted ? 'var(--gold)' : 'var(--border)';
+    if (termsAccepted) document.getElementById('err-terms').classList.remove('show');
+  }
+
+  // ── PASSWORD SHOW/HIDE ──
+  function makeToggle(inputId, btnId) {
+    document.getElementById(btnId).addEventListener('click', function () {
+      const inp = document.getElementById(inputId);
+      const isText = inp.type === 'text';
+      inp.type = isText ? 'password' : 'text';
+      this.textContent = isText ? '' : '';
+    });
+  }
+  makeToggle('rPassword', 'togglePwd');
+  makeToggle('rConfirm',  'toggleConfirm');
+
+  // ── PASSWORD STRENGTH ──
+  document.getElementById('rPassword').addEventListener('input', function () {
+    const v = this.value;
+    let score = 0;
+    if (v.length >= 8)             score++;
+    if (/[A-Z]/.test(v))           score++;
+    if (/[0-9]/.test(v))           score++;
+    if (/[^A-Za-z0-9]/.test(v))    score++;
+
+    const levels = [
+      { w: '0%',   color: 'var(--border)', text: 'Enter a password' },
+      { w: '25%',  color: '#c4622d',       text: 'Weak' },
+      { w: '50%',  color: '#d4893a',       text: 'Fair' },
+      { w: '75%',  color: '#c9a84c',       text: 'Good' },
+      { w: '100%', color: '#3a7a3a',       text: 'Strong' },
+    ];
+    const lv = v.length === 0 ? levels[0] : levels[Math.min(score, 4)];
+    const fill = document.getElementById('strengthFill');
+    const lbl  = document.getElementById('strengthLbl');
+    fill.style.width      = lv.w;
+    fill.style.background = lv.color;
+    lbl.textContent       = lv.text;
+    lbl.style.color       = lv.color;
+  });
+
+  // ── FIELD STATE HELPER ──
+  function setField(id, isErr) {
+    const inp = document.getElementById(id);
+    const msg = document.getElementById('err-' + id);
+    if (!inp) return;
+    inp.classList.toggle('err', isErr);
+    inp.classList.toggle('ok',  !isErr);
+    if (msg) msg.classList.toggle('show', isErr);
+  }
+
+  // ── LIVE VALIDATION ──
+  document.getElementById('rName').addEventListener('blur', function () {
+    setField('rName', this.value.trim().length < 2);
+  });
+  document.getElementById('rEmail').addEventListener('blur', function () {
+    setField('rEmail', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.value.trim()));
+  });
+  document.getElementById('rPassword').addEventListener('blur', function () {
+    setField('rPassword', this.value.length < 8);
+  });
+  document.getElementById('rConfirm').addEventListener('blur', function () {
+    const pwd = document.getElementById('rPassword').value;
+    setField('rConfirm', this.value !== pwd || this.value === '');
+  });
+
+  // ── SUBMIT ──
+  document.getElementById('regForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    let ok = true;
+
+    const name  = document.getElementById('rName').value.trim();
+    const email = document.getElementById('rEmail').value.trim();
+    const pwd   = document.getElementById('rPassword').value;
+    const conf  = document.getElementById('rConfirm').value;
+
+    if (name.length < 2)                                { setField('rName',     true);  ok = false; } else setField('rName',     false);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))     { setField('rEmail',    true);  ok = false; } else setField('rEmail',    false);
+    if (pwd.length < 8)                                  { setField('rPassword', true);  ok = false; } else setField('rPassword', false);
+    if (conf !== pwd || conf === '')                     { setField('rConfirm',  true);  ok = false; } else setField('rConfirm',  false);
+    if (!termsAccepted) {
+      document.getElementById('err-terms').classList.add('show');
+      ok = false;
+    }
+
+    if (ok) {
+      document.getElementById('welcomeName').textContent = name;
+      document.getElementById('successOverlay').classList.add('show');
+    } else {
+      const firstErr = document.querySelector('input.err');
+      if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+  </script>
+
+</body>
+</html>

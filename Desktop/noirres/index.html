@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOIR — Fine Dining Restaurant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header__inner container">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">✦</span>
+        <span class="logo-text">NOIR</span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <ul class="nav__list">
+          <li><a href="index.html"   class="nav__link nav__link--active">Home</a></li>
+          <li><a href="about.html"   class="nav__link">About</a></li>
+          <li><a href="menu.html"    class="nav__link">Menu</a></li>
+          <li><a href="order.html"   class="nav__link">Order </a></li>
+          <li><a href="contact.html" class="nav__link">Contact</a></li>
+        </ul>
+        <a href="register.html" class="btn btn--outline">Sign Up</a>
+      </nav>
+      <!-- mobile burger (CSS-only checkbox trick) -->
+      <input type="checkbox" id="mob-toggle" class="mob-toggle" />
+      <label for="mob-toggle" class="burger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </label>
+      <nav class="nav-mob">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="menu.html">Menu</a></li>
+          <li><a href="order.html">Order </a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="register.html" class="btn btn--gold" style="display:inline-block;margin-top:.75rem">Sign Up</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- HERO  -->
+    <section class="hero">
+      <div class="hero__media">
+        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1800&q=85&auto=format&fit=crop"
+             alt="Fine dining experience at NOIR" class="hero__img" />
+        <div class="hero__overlay"></div>
+      </div>
+      <div class="hero__content container">
+        <p class="eyebrow">Est. 2025 · Almaty, Kazakhstan</p>
+        <h1 class="hero__title">Where Every Dish<br /><em>Tells a Story</em></h1>
+        <p class="hero__sub">An intimate fine-dining experience celebrating seasonal<br />ingredients, bold flavours, and the art of hospitality.</p>
+        <div class="hero__btns">
+          <a href="menu.html"    class="btn btn--gold">Explore the Menu</a>
+          <a href="contact.html" class="btn btn--ghost">Book a Table</a>
+        </div>
+      </div>
+      <div class="hero__scroll">
+        <span class="scroll-line"></span>
+        <span class="scroll-word">Scroll</span>
+      </div>
+    </section>
+
+    <!-- STRIP -->
+    <section class="strip">
+      <div class="strip__inner container">
+        <div class="strip__item"><span></span> Intimate Atmosphere</div>
+        <div class="strip__sep"></div>
+        <div class="strip__item"><span></span> Seasonal Ingredients</div>
+        <div class="strip__sep"></div>
+        <div class="strip__item"><span></span> Curated Wine List</div>
+        <div class="strip__sep"></div>
+        <div class="strip__item"><span></span> Michelin Recommended</div>
+      </div>
+    </section>
+
+    <!--  ABOUT TEASER  -->
+    <section class="about section" id="about">
+      <div class="container about__grid">
+        <div class="about__visual">
+          <img src="https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?w=800&q=80&auto=format&fit=crop"
+               alt="Chef crafting a dish" class="about__img" />
+          <div class="about__badge">
+            <span class="badge-num">1+</span>
+            <span class="badge-lbl">Years of<br>Excellence</span>
+          </div>
+        </div>
+        <div class="about__text">
+          <p class="eyebrow">Our Philosophy</p>
+          <h2 class="section-title">Crafted with Passion,<br /><em>Served with Soul</em></h2>
+          <p class="body-text">At NOIR, exceptional food begins long before it reaches your plate. Our executive chef sources the finest local and imported ingredients, working directly with farmers and artisan producers to ensure every element of your meal is extraordinary.</p>
+          <p class="body-text">From our open kitchen to your table, every dish is a conversation between tradition and innovation — rooted in classical technique, elevated by creative vision.</p>
+          <ul class="check-list">
+            <li>Hand-picked seasonal produce, refreshed weekly</li>
+            <li>Award-winning sommelier team</li>
+            <li>Private dining rooms for up to 30 guests</li>
+          </ul>
+          <a href="about.html" class="btn btn--gold" style="margin-top:2rem">Discover Our Story</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENU CARDS — CSS Grid-->
+    <section class="menu-sec section" id="menu">
+      <div class="container">
+        <div class="sec-header">
+          <p class="eyebrow">Signature Dishes</p>
+          <h2 class="section-title">Taste the <em>Extraordinary</em></h2>
+          <p class="sec-sub">Each dish is a carefully choreographed symphony of flavours, textures, and aromas — designed to linger in memory long after the meal.</p>
+        </div>
+
+        <!-- 6 cards on CSS Grid -->
+        <div class="cards-grid">
+
+          <article class="card">
+            <div class="card__img-wrap">
+              <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80&auto=format&fit=crop" alt="Black Truffle Risotto" class="card__img" />
+              <span class="card__tag">Signature</span>
+            </div>
+            <div class="card__body">
+              <p class="card__cat">Pasta &amp; Risotto</p>
+              <h3 class="card__name">Black Truffle Risotto</h3>
+              <p class="card__desc">Aged Arborio rice, wild black truffle shavings, 24-month Parmigiano Reggiano, finished with brown butter and fresh herbs.</p>
+              <div class="card__foot">
+                <span class="card__price">₸ 8 400</span>
+                <a href="menu.html" class="btn btn--sm">View Menu</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card__img-wrap">
+              <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80&auto=format&fit=crop" alt="Wagyu Striploin" class="card__img" />
+              <span class="card__tag card__tag--gold">Chef's Pick</span>
+            </div>
+            <div class="card__body">
+              <p class="card__cat">Mains</p>
+              <h3 class="card__name">A5 Wagyu Striploin</h3>
+              <p class="card__desc">Japanese A5 Wagyu, bone marrow jus, charred shallots, truffle pomme purée, crispy capers. Cooked over binchotan charcoal.</p>
+              <div class="card__foot">
+                <span class="card__price">₸ 24 900</span>
+                <a href="menu.html" class="btn btn--sm">View Menu</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card__img-wrap">
+              <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=600&q=80&auto=format&fit=crop" alt="Lobster Bisque" class="card__img" />
+              <span class="card__tag card__tag--rose">Seasonal</span>
+            </div>
+            <div class="card__body">
+              <p class="card__cat">Starters</p>
+              <h3 class="card__name">Atlantic Lobster Bisque</h3>
+              <p class="card__desc">Slow-simmered Canadian lobster bisque, cognac cream, tarragon oil, crispy lobster claw, and artisan sourdough croutons.</p>
+              <div class="card__foot">
+                <span class="card__price">₸ 6 800</span>
+                <a href="menu.html" class="btn btn--sm">View Menu</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card__img-wrap">
+              <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&q=80&auto=format&fit=crop" alt="Duck Confit" class="card__img" />
+            </div>
+            <div class="card__body">
+              <p class="card__cat">Mains</p>
+              <h3 class="card__name">Confit Duck Leg</h3>
+              <p class="card__desc">Slow-cooked duck leg confit, cherry gastrique, lentils du Puy, wilted spinach, and crispy duck skin crumble.</p>
+              <div class="card__foot">
+                <span class="card__price">₸ 11 200</span>
+                <a href="menu.html" class="btn btn--sm">View Menu</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card__img-wrap">
+              <img src="https://images.unsplash.com/photo-1470124182917-cc6e71b22ecc?w=600&q=80&auto=format&fit=crop" alt="Chocolate Fondant" class="card__img" />
+              <span class="card__tag">Dessert</span>
+            </div>
+            <div class="card__body">
+              <p class="card__cat">Desserts</p>
+              <h3 class="card__name">Dark Chocolate Fondant</h3>
+              <p class="card__desc">70% Valrhona chocolate, molten salted caramel centre, vanilla Chantilly, and gold-dusted praline shards.</p>
+              <div class="card__foot">
+                <span class="card__price">₸ 4 600</span>
+                <a href="menu.html" class="btn btn--sm">View Menu</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card__img-wrap">
+              <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=600&q=80&auto=format&fit=crop" alt="Salmon Tartare" class="card__img" />
+            </div>
+            <div class="card__body">
+              <p class="card__cat">Starters</p>
+              <h3 class="card__name">Norwegian Salmon Tartare</h3>
+              <p class="card__desc">Hand-cut Norwegian salmon, avocado mousse, yuzu gel, tobiko caviar, cucumber ribbons, and sesame tuile.</p>
+              <div class="card__foot">
+                <span class="card__price">₸ 7 200</span>
+                <a href="menu.html" class="btn btn--sm">View Menu</a>
+              </div>
+            </div>
+          </article>
+
+        </div>
+        <div class="sec-cta">
+          <a href="menu.html" class="btn btn--gold">View Full Menu</a>
+        </div>
+      </div>
+    </section>
+
+    <!--EXPERIENCE  -->
+    <section class="exp-sec section">
+      <div class="container">
+        <div class="sec-header">
+          <p class="eyebrow">The NOIR Experience</p>
+          <h2 class="section-title">More Than a <em>Meal</em></h2>
+        </div>
+        <div class="exp-grid">
+          <div class="exp-card exp-card--lg">
+            <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=900&q=80&auto=format&fit=crop" alt="The Dining Room" class="exp-card__img" />
+            <div class="exp-card__info">
+              <h3>The Dining Room</h3>
+              <p>48 seats · candlelit ambiance · live jazz on weekends</p>
+            </div>
+          </div>
+          <div class="exp-card">
+            <img src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=600&q=80&auto=format&fit=crop" alt="Cocktail Bar" class="exp-card__img" />
+            <div class="exp-card__info">
+              <h3>Slash</h3>
+              <p>Craft cocktails &amp; 200+ jusies</p>
+            </div>
+          </div>
+          <div class="exp-card">
+            <img src="https://images.unsplash.com/photo-1528605248644-14dd04022da1?w=600&q=80&auto=format&fit=crop" alt="Private Dining" class="exp-card__img" />
+            <div class="exp-card__info">
+              <h3>Private Dining</h3>
+              <p>Exclusive rooms for events &amp; celebrations</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!--  TESTIMONIALS -->
+    <section class="testi-sec section">
+      <div class="container">
+        <div class="sec-header">
+          <p class="eyebrow">Guest Reviews</p>
+          <h2 class="section-title">What Our Guests <em>Say</em></h2>
+        </div>
+        <div class="testi-grid">
+          <blockquote class="testi">
+            <div class="testi__stars">★★★★★</div>
+            <p class="testi__text">"An absolute masterpiece of an evening. The tasting menu was a journey through extraordinary flavours — each dish more surprising than the last."</p>
+            <footer class="testi__author"><strong>Aisha Nurmagambetova</strong><span>Food Critic, Almaty Weekly</span></footer>
+          </blockquote>
+          <blockquote class="testi">
+            <div class="testi__stars">★★★★★</div>
+            <p class="testi__text">"The wagyu was unlike anything I've had in Central Asia. Impeccable service, stunning interior. NOIR is in a league of its own."</p>
+            <footer class="testi__author"><strong>Dmitri Volkov</strong><span>Regular Guest</span></footer>
+          </blockquote>
+          <blockquote class="testi">
+            <div class="testi__stars">★★★★★</div>
+            <p class="testi__text">"Celebrated our anniversary here and it was magical. The private room, the personalised menu — every detail felt thoughtful and special."</p>
+            <footer class="testi__author"><strong>Malika &amp; Yerlan</strong><span>Anniversary Guests</span></footer>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESERVE BANNER  -->
+    <section class="reserve">
+      <div class="reserve__media">
+        <img src="https://images.unsplash.com/photo-1424847651672-bf20a4b0982b?w=1800&q=80&auto=format&fit=crop" alt="Table for two" class="reserve__img" />
+        <div class="reserve__overlay"></div>
+      </div>
+      <div class="container reserve__content">
+        <p class="eyebrow" style="color:var(--gold)">Limited Availability</p>
+        <h2 class="section-title" style="color:#fff">Reserve Your Table <em>Tonight</em></h2>
+        <p class="reserve__sub">We accept reservations for parties of 2 to 30. Private dining experiences available upon request.</p>
+        <div class="reserve__btns">
+          <a href="contact.html" class="btn btn--gold">Make a Reservation</a>
+          <a href="tel:+77273456789" class="btn btn--ghost">+7 727 345 6789</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!--FOOTER -->
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div class="footer__brand">
+        <div class="logo" style="margin-bottom:1rem">
+          <span class="logo-mark">✦</span>
+          <span class="logo-text">NOIR</span>
+        </div>
+        <p class="footer__tagline">Fine Dining Restaurant<br />Almaty, Kazakhstan</p>
+        <div class="footer__social">
+          <a href="#" class="soc">IG</a>
+          <a href="#" class="soc">FB</a>
+          <a href="#" class="soc">TA</a>
+        </div>
+      </div>
+      <div class="footer__col">
+        <h4 class="footer__h">Navigation</h4>
+        <ul class="footer__ul">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="menu.html">Menu</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4 class="footer__h">Hours</h4>
+        <ul class="footer__ul footer__hours">
+          <li><span>Mon – Thu</span><span>18:00 – 23:00</span></li>
+          <li><span>Fri – Sat</span><span>17:00 – 00:00</span></li>
+          <li><span>Sunday</span><span>17:00 – 22:00</span></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4 class="footer__h">Contact</h4>
+        <ul class="footer__ul">
+          <li>12 Dostyk Avenue, Almaty</li>
+          <li><a href="tel:+77273456789">+7 727 345 6789</a></li>
+          <li><a href="/cdn-cgi/l/email-protection#771f121b1b183719181e05591c0d"><span class="__cf_email__" data-cfemail="e088858c8c8fa08e8f8992ce8b9a">a@gmail.com</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <div class="container footer__bottom-inner">
+        <p>© 2025 NOIR Fine Dining

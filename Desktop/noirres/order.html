@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOIR — Order Online</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── BLACK FRIDAY BANNER ── */
+    .bf {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(120deg, #0e0c0a 0%, #1a0800 50%, #0e0c0a 100%);
+      border-bottom: 1px solid #3a1800;
+      padding: 2.5rem 0;
+    }
+    .bf::before {
+      content: 'BLACK FRIDAY';
+      position: absolute; top: 50%; right: -1rem;
+      transform: translateY(-50%);
+      font-family: var(--f-display);
+      font-size: 9rem; font-weight: 700;
+      color: rgba(201,168,76,.04);
+      letter-spacing: -.02em;
+      pointer-events: none; white-space: nowrap;
+    }
+    .bf__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    
+    .bf__left {}
+    .bf__tag {
+      font-size: .65rem; font-weight: 500;
+      letter-spacing: .3em; text-transform: uppercase;
+      color: #c4622d; margin-bottom: .5rem;
+    }
+    .bf__title {
+      font-family: var(--f-display);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700; line-height: 1;
+      color: var(--white);
+    }
+    .bf__title em { color: var(--gold); font-style: italic; }
+    .bf__sub { color: var(--muted); font-size: .88rem; margin-top: .4rem; }
+
+    /* Timer */
+    .bf__timer { display: flex; gap: .75rem; }
+    .timer-block {
+      background: rgba(201,168,76,.07);
+      border: 1px solid rgba(201,168,76,.2);
+      padding: 1rem 1.2rem;
+      text-align: center;
+      min-width: 74px;
+    }
+    .timer-num {
+      display: block;
+      font-family: var(--f-display);
+      font-size: 2.2rem; font-weight: 600;
+      color: var(--gold); line-height: 1;
+    }
+    .timer-lbl {
+      display: block;
+      font-size: .6rem; font-weight: 500;
+      letter-spacing: .18em; text-transform: uppercase;
+      color: var(--muted); margin-top: .25rem;
+    }
+
+    /* ── FILTERS ── */
+    .filters {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 0;
+    }
+    .filters__inner {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .filter-lbl {
+      font-size: .65rem; font-weight: 500;
+      letter-spacing: .2em; text-transform: uppercase;
+      color: var(--dim);
+    }
+    .filter-sel {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--white);
+      padding: .5rem 1rem;
+      font-family: var(--f-body);
+      font-size: .8rem;
+      outline: none; cursor: pointer;
+      appearance: none; -webkit-appearance: none;
+      transition: border-color .25s;
+    }
+    .filter-sel:hover, .filter-sel:focus { border-color: var(--gold); }
+    .filter-chip {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: .45rem 1rem;
+      font-family: var(--f-body);
+      font-size: .75rem; font-weight: 400;
+      letter-spacing: .06em; text-transform: uppercase;
+      cursor: pointer;
+      transition: all .25s;
+    }
+    .filter-chip:hover, .filter-chip.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(201,168,76,.06);
+    }
+    .filter-sep { width: 1px; height: 20px; background: var(--border); }
+
+    /* ── MAIN LAYOUT ── */
+    .shop-wrap {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 0;
+      min-height: 70vh;
+    }
+
+    /* ── CATALOG ── */
+    .catalog { padding: 2.5rem; border-right: 1px solid var(--border); }
+    .catalog__head {
+      display: flex; justify-content: space-between;
+      align-items: baseline; margin-bottom: 2rem;
+    }
+    .catalog__title {
+      font-family: var(--f-display);
+      font-size: 1.6rem; font-weight: 400;
+    }
+    .catalog__count { color: var(--muted); font-size: .82rem; }
+
+    .catalog__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.5px;
+    }
+
+    /* Product card */
+    .p-card {
+      background: var(--bg2);
+      border: none;
+      position: relative;
+      overflow: hidden;
+      transition: transform .3s ease, box-shadow .3s ease;
+      animation: fadeUp .4s ease both;
+    }
+    .p-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(0,0,0,.5);
+      z-index: 2;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .p-card__badge {
+      position: absolute; top: 10px; left: 10px; z-index: 2;
+      background: #8b3a2a; color: #f9c4b4;
+      font-size: .58rem; font-weight: 600;
+      letter-spacing: .14em; text-transform: uppercase;
+      padding: .22rem .6rem;
+    }
+    .p-card__stock {
+      position: absolute; top: 10px; right: 10px; z-index: 2;
+      font-size: .58rem; font-weight: 600;
+      letter-spacing: .12em; text-transform: uppercase;
+      padding: .22rem .6rem;
+    }
+    .p-card__stock--in  { background: #0e2a0e; color: #6fcf6f; }
+    .p-card__stock--out { background: #2a0e0e; color: #cf6f6f; }
+    .p-card__img-wrap { height: 200px; overflow: hidden; }
+    .p-card__img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform .55s ease;
+      filter: brightness(.85);
+    }
+    .p-card:hover .p-card__img { transform: scale(1.06); filter: brightness(1); }
+    .p-card__body { padding: 1.2rem; }
+    .p-card__cat {
+      font-size: .6rem; font-weight: 500;
+      letter-spacing: .2em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: .3rem;
+    }
+    .p-card__name {
+      font-family: var(--f-display);
+      font-size: 1.1rem; font-weight: 400;
+      color: var(--white); margin-bottom: .6rem;
+      line-height: 1.25;
+    }
+    .p-card__desc { font-size: .78rem; color: var(--muted); line-height: 1.65; margin-bottom: .9rem; }
+    .p-card__foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding-top: .8rem; border-top: 1px solid var(--border); }
+    .p-card__price { font-family: var(--f-display); font-size: 1.15rem; font-weight: 600; color: var(--gold); }
+    .p-card__old   { font-size: .78rem; color: var(--dim); text-decoration: line-through; }
+    .p-card__disc  { font-size: .62rem; font-weight: 600; color: #c4622d; background: rgba(196,98,45,.12); padding: .18rem .4rem; }
+    .add-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: .45rem .9rem;
+      font-family: var(--f-body);
+      font-size: .72rem; font-weight: 500;
+      letter-spacing: .08em; text-transform: uppercase;
+      cursor: pointer;
+      transition: all .25s;
+    }
+    .add-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+    .add-btn.added { background: var(--gold); border-color: var(--gold); color: #0e0c0a; }
+    .add-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+    /* empty state */
+    .catalog__empty {
+      grid-column: 1 / -1;
+      text-align: center; padding: 4rem 1rem;
+      color: var(--dim);
+    }
+    .catalog__empty span { font-size: 3rem; display: block; margin-bottom: 1rem; opacity: .3; }
+
+    /* ── CART SIDEBAR ── */
+    .cart-sidebar {
+      position: sticky; top: 68px;
+      height: calc(100vh - 68px);
+      overflow-y: auto;
+      background: #0b0a09;
+      border-left: 1px solid var(--border);
+      padding: 2rem;
+      display: flex; flex-direction: column;
+    }
+    .cart-sidebar::-webkit-scrollbar { width: 3px; }
+    .cart-sidebar::-webkit-scrollbar-thumb { background: var(--border); }
+
+    .cart__title {
+      font-family: var(--f-display);
+      font-size: 1.4rem; font-weight: 400;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .cart__count-badge {
+      background: var(--gold); color: #0e0c0a;
+      font-family: var(--f-body);
+      font-size: .65rem; font-weight: 700;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Empty cart */
+    .cart-empty {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      color: var(--dim); text-align: center; gap: .75rem;
+    }
+    .cart-empty__icon { font-size: 2.5rem; opacity: .25; }
+    .cart-empty__text { font-size: .82rem; }
+
+    /* Cart items */
+    .cart-items { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+    .cart-item {
+      background: var(--bg3);
+      padding: .9rem;
+      display: grid; grid-template-columns: 1fr auto;
+      gap: .4rem; align-items: start;
+      animation: slideIn .3s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(8px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .cart-item__name { font-size: .85rem; font-weight: 400; line-height: 1.3; margin-bottom: .25rem; }
+    .cart-item__cat  { font-size: .62rem; color: var(--gold); letter-spacing: .1em; text-transform: uppercase; margin-bottom: .2rem; }
+    .cart-item__price { font-size: .82rem; color: var(--gold); font-weight: 500; }
+    .cart-item__rm {
+      background: none; border: none;
+      color: var(--dim); cursor: pointer;
+      font-size: .85rem; padding: .2rem;
+      transition: color .2s;
+    }
+    .cart-item__rm:hover { color: #c4622d; }
+
+    .cart-footer {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .cart-total-row {
+      display: flex; justify-content: space-between;
+      align-items: baseline; margin-bottom: 1.2rem;
+    }
+    .cart-total-lbl { font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+    .cart-total-val { font-family: var(--f-display); font-size: 1.6rem; font-weight: 600; color: var(--gold); }
+
+    .buy-btn {
+      display: block; width: 100%; text-align: center;
+      background: var(--gold); color: #0e0c0a;
+      padding: .95rem;
+      font-family: var(--f-body);
+      font-size: .78rem; font-weight: 600;
+      letter-spacing: .14em; text-transform: uppercase;
+      text-decoration: none; border: none; cursor: pointer;
+      transition: background .25s;
+    }
+    .buy-btn:hover { background: var(--gold-lt); }
+    .buy-btn:disabled { opacity: .3; cursor: not-allowed; pointer-events: none; }
+    .clear-btn {
+      display: block; width: 100%; margin-top: .6rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--dim);
+      padding: .6rem;
+      font-family: var(--f-body);
+      font-size: .7rem; letter-spacing: .1em; text-transform: uppercase;
+      cursor: pointer;
+      transition: all .25s;
+    }
+    .clear-btn:hover { border-color: #c4622d; color: #c4622d; }
+
+    /* ── TOAST NOTIFICATION ── */
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--bg3); border: 1px solid var(--gold);
+      color: var(--white); padding: .8rem 1.6rem;
+      font-size: .82rem; z-index: 999;
+      transition: transform .3s ease;
+      pointer-events: none; white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1100px) {
+      .shop-wrap { grid-template-columns: 1fr; }
+      .cart-sidebar { position: static; height: auto; border-left: none; border-top: 1px solid var(--border); }
+      .bf__timer { flex-wrap: wrap; }
+    }
+    @media (max-width: 600px) {
+      .catalog { padding: 1.5rem; }
+      .catalog__grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header__inner container">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">✦</span>
+        <span class="logo-text">NOIR</span>
+      </a>
+      <nav class="nav">
+        <ul class="nav__list">
+          <li><a href="index.html"    class="nav__link">Home</a></li>
+          <li><a href="about.html"    class="nav__link">About</a></li>
+          <li><a href="order.html"    class="nav__link nav__link--active">Order</a></li>
+          <li><a href="contact.html"  class="nav__link">Contact</a></li>
+        </ul>
+        <button class="btn btn--outline" onclick="scrollToCart()">
+           Cart <span id="navCartCount" style="color:var(--gold)">0</span>
+        </button>
+      </nav>
+      <input type="checkbox" id="mob-toggle" class="mob-toggle" />
+      <label for="mob-toggle" class="burger"><span></span><span></span><span></span></label>
+      <nav class="nav-mob">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="order.html">Order</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="register.html" class="btn btn--gold" style="display:inline-block;margin-top:.5rem">Sign Up</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- BLACK FRIDAY BANNER -->
+  <div class="bf">
+    <div class="container bf__inner">
+      <div class="bf__left">
+        <div class="bf__tag">⚡ Limited Time Offer</div>
+        <div class="bf__title">BLACK <em>FRIDAY</em></div>
+        <div class="bf__sub">Up to 40% off on selected dishes & tasting menus</div>
+      </div>
+      <div class="bf__timer">
+        <div class="timer-block"><span class="timer-num" id="t-d">00</span><span class="timer-lbl">Days</span></div>
+        <div class="timer-block"><span class="timer-num" id="t-h">00</span><span class="timer-lbl">Hours</span></div>
+        <div class="timer-block"><span class="timer-num" id="t-m">00</span><span class="timer-lbl">Mins</span></div>
+        <div class="timer-block"><span class="timer-num" id="t-s">00</span><span class="timer-lbl">Secs</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters">
+    <div class="container filters__inner">
+      <span class="filter-lbl">Category:</span>
+      <select class="filter-sel" id="filterCat" onchange="applyFilters()">
+        <option value="">All</option>
+        <option value="Starters">Starters</option>
+        <option value="Mains">Mains</option>
+        <option value="Pasta & Risotto">Pasta &amp; Risotto</option>
+        <option value="Desserts">Desserts</option>
+        <option value="Drinks">Drinks</option>
+      </select>
+      <div class="filter-sep"></div>
+      <span class="filter-lbl">Stock:</span>
+      <button class="filter-chip active" id="chip-all"  onclick="setStock('all')">All</button>
+      <button class="filter-chip"        id="chip-in"   onclick="setStock('in')">Available</button>
+      <button class="filter-chip"        id="chip-out"  onclick="setStock('out')">Unavailable</button>
+      <div class="filter-sep"></div>
+      <span class="filter-lbl">Discount:</span>
+      <select class="filter-sel" id="filterDisc" onchange="applyFilters()">
+        <option value="">Any</option>
+        <option value="10">From 10%</option>
+        <option value="20">From 20%</option>
+        <option value="30">From 30%</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- MAIN SHOP -->
+  <div class="shop-wrap">
+
+    <!-- CATALOG -->
+    <section class="catalog">
+      <div class="catalog__head">
+        <h1 class="catalog__title">Our Menu</h1>
+        <span class="catalog__count" id="catalogCount"></span>
+      </div>
+      <div class="catalog__grid" id="catalogGrid"></div>
+    </section>
+
+    <!-- CART SIDEBAR -->
+    <aside class="cart-sidebar" id="cartSidebar">
+      <div class="cart__title">
+        Your Order
+        <span class="cart__count-badge" id="cartBadge">0</span>
+      </div>
+
+      <div class="cart-empty" id="cartEmpty">
+        <div class="cart-empty__icon">🍽</div>
+        <div class="cart-empty__text">Your order is empty.<br />Add dishes from the menu.</div>
+      </div>
+
+      <div class="cart-items" id="cartItems" style="display:none"></div>
+
+      <div class="cart-footer" id="cartFooter" style="display:none">
+        <div class="cart-total-row">
+          <span class="cart-total-lbl">Total</span>
+          <span class="cart-total-val" id="cartTotal">₸ 0</span>
+        </div>
+        <a href="checkout.html" class="buy-btn" id="buyBtn">Proceed to Checkout →</a>
+        <button class="clear-btn" onclick="clearCart()">Clear Order</button>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+  
+  //  PRODUCTS DATA  (array of objects)
+  
+  const products = [
+    {
+      id: 1, name: 'Norwegian Salmon Tartare',
+      category: 'Starters', price: 7200, oldPrice: 8500, discount: 15,
+      inStock: true,
+      img: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=600&q=80&auto=format&fit=crop',
+      desc: 'Hand-cut salmon, avocado mousse, yuzu gel, tobiko, sesame tuile'
+    },
+    {
+      id: 2, name: 'Atlantic Lobster Bisque',
+      category: 'Starters', price: 6800, oldPrice: null, discount: 0,
+      inStock: true,
+      img: 'https://images.unsplash.com/photo-1547592180-85f173990554?w=600&q=80&auto=format&fit=crop',
+      desc: 'Cognac cream, tarragon oil, lobster claw, sourdough croutons'
+    },
+    {
+      id: 3, name: 'Seared Foie Gras',
+      category: 'Starters', price: 9400, oldPrice: 12000, discount: 22,
+      inStock: true,
+      img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=600&q=80&auto=format&fit=crop',
+      desc: 'Sichuan brioche, fig jam, balsamic reduction, micro herbs'
+    },
+    {
+      id: 4, name: 'A5 Wagyu Striploin',
+      category: 'Mains', price: 24900, oldPrice: 32000, discount: 22,
+      inStock: true,
+      img: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80&auto=format&fit=crop',
+      desc: 'Bone marrow jus, charred shallots, truffle pomme purée, crispy capers'
+    },
+    {
+      id: 5, name: 'Confit Duck Leg',
+      category: 'Mains', price: 11200, oldPrice: null, discount: 0,
+      inStock: true,
+      img: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=600&q=80&auto=format&fit=crop',
+      desc: 'Cherry gastrique, lentils du Puy, wilted spinach, duck skin crumble'
+    },
+    {
+      id: 6, name: 'Pan-Seared Sea Bass',
+      category: 'Mains', price: 13800, oldPrice: 16000, discount: 14,
+      inStock: false,
+      img: 'https://images.unsplash.com/photo-1519984388953-d2406bc725e1?w=600&q=80&auto=format&fit=crop',
+      desc: 'Saffron velouté, fennel confit, cherry tomatoes, crispy capers'
+    },
+    {
+      id: 7, name: 'Rack of Lamb',
+      category: 'Mains', price: 18400, oldPrice: 24000, discount: 23,
+      inStock: true,
+      img: 'https://images.unsplash.com/photo-1432139509613-5c4255815697?w=600&q=80&auto=format&fit=crop',
+      desc: 'Herb crust, ratatouille, rosemary jus, roasted garlic pomme'
+    },
+    {
+      id: 8, name: 'Black Truffle Risotto',
+      category: 'Pasta & Risotto', price: 8400, oldPrice: 11000, discount: 24,
+      inStock: true,
+      img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80&auto=format&fit=crop',
+      desc: 'Aged Arborio, wild truffle shavings, 24-month Parmigiano, brown butter'
+    },
+    {
+      id: 9, name: 'Lobster Linguine',
+      category: 'Pasta & Risotto', price: 12600, oldPrice: null, discount: 0,
+      inStock: false,
+      img: 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=600&q=80&auto=format&fit=crop',
+      desc: 'Fresh linguine, half lobster, cherry tomatoes, bisque sauce, basil'
+    },
+    {
+      id: 10, name: 'Dark Chocolate Fondant',
+      category: 'Desserts', price: 4600, oldPrice: 5800, discount: 21,
+      inStock: true,
+      img: 'https://images.unsplash.com/photo-1470124182917-cc6e71b22ecc?w=600&q=80&auto=format&fit=crop',
+      desc: '70% Valrhona, salted caramel centre, vanilla Chantilly, gold praline'
+    },
+    {
+      id: 11, name: 'Vanilla Crème Brûlée',
+      category: 'Desserts', price: 3800, oldPrice: null, discount: 0,
+      inStock: true,
+      img: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600&q=80&auto=format&fit=crop',
+      desc: 'Tahitian vanilla custard, caramelised sugar shell, fresh berries'
+    },
+    {
+      id: 12, name: 'NOIR Signature Cocktail',
+      category: 'Drinks', price: 3200, oldPrice: 4000, discount: 20,
+      inStock: true,
+      img: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=600&q=80&auto=format&fit=crop',
+      desc: 'Smoked whisky, activated charcoal, honey syrup, lemon, activated foam'
+    }
+  ];
+
+  
+  //  STATE
+
+  let cart = JSON.parse(sessionStorage.getItem('noir_cart') || '[]');
+  let stockFilter = 'all';
+
+  //  RENDER PRODUCTS
+
+  function renderProducts(list) {
+    const grid = document.getElementById('catalogGrid');
+    document.getElementById('catalogCount').textContent = list.length + ' items';
+
+    if (!list.length) {
+      grid.innerHTML = `<div class="catalog__empty"><span>🍽</span>No dishes match the selected filters.</div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map((p, i) => `
+      <div class="p-card" style="animation-delay:${i * 0.045}s">
+        ${p.discount ? `<span class="p-card__badge">−${p.discount}%</span>` : ''}
+        <span class="p-card__stock p-card__stock--${p.inStock ? 'in' : 'out'}">
+          ${p.inStock ? 'Available' : 'Sold Out'}
+        </span>
+        <div class="p-card__img-wrap">
+          <img src="${p.img}" alt="${p.name}" class="p-card__img" loading="lazy" />
+        </div>
+        <div class="p-card__body">
+          <div class="p-card__cat">${p.category}</div>
+          <div class="p-card__name">${p.name}</div>
+          <p class="p-card__desc">${p.desc}</p>
+          <div class="p-card__foot">
+            <div>
+              <span class="p-card__price">₸ ${p.price.toLocaleString('ru')}</span>
+              ${p.oldPrice ? `<span class="p-card__old">₸ ${p.oldPrice.toLocaleString('ru')}</span>` : ''}
+            </div>
+            <button
+              class="add-btn" id="btn-${p.id}"
+              onclick="addToCart(${p.id})"
+              ${!p.inStock ? 'disabled' : ''}
+            >${!p.inStock ? 'Unavailable' : '+ Add'}</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+ 
+  //  FILTERS
+  
+  function applyFilters() {
+    const cat  = document.getElementById('filterCat').value;
+    const disc = parseInt(document.getElementById('filterDisc').value) || 0;
+
+    const result = products.filter(p => {
+      if (cat && p.category !== cat) return false;
+      if (stockFilter === 'in'  && !p.inStock)  return false;
+      if (stockFilter === 'out' &&  p.inStock)  return false;
+      if (disc && p.discount < disc) return false;
+      return true;
+    });
+    renderProducts(result);
+  }
+
+  function setStock(val) {
+    stockFilter = val;
+    ['all','in','out'].forEach(k => {
+      document.getElementById('chip-' + k).classList.remove('active');
+    });
+    document.getElementById('chip-' + val).classList.add('active');
+    applyFilters();
+  }
+
+  
+  //  CART  (add / remove / clear)
+  
+  function addToCart(id) {
+    const p = products.find(x => x.id === id);
+    if (!p || !p.inStock) return;
+
+    cart.push({ ...p, cartId: Date.now() + Math.random() });
+    saveCart();
+    renderCart();
+    showToast(`"${p.name}" added to your order`);
+
+    const btn = document.getElementById('btn-' + id);
+    if (btn) {
+      btn.classList.add('added');
+      btn.textContent = '✓ Added';
+      setTimeout(() => {
+        btn.classList.remove('added');
+        btn.textContent = '+ Add';
+      }, 1600);
+    }
+  }
+
+  function removeFromCart(cartId) {
+    cart = cart.filter(x => x.cartId !== cartId);
+    saveCart();
+    renderCart();
+  }
+
+  function clearCart() {
+    cart = [];
+    saveCart();
+    renderCart();
+  }
+
+  function saveCart() {
+    sessionStorage.setItem('noir_cart', JSON.stringify(cart));
+  }
+
+  function renderCart() {
+    const count = cart.length;
+    const total = cart.reduce((s, x) => s + x.price, 0);
+
+    // Update nav badge
+    document.getElementById('navCartCount').textContent = count;
+    document.getElementById('cartBadge').textContent    = count;
+
+    if (!count) {
+      document.getElementById('cartEmpty').style.display  = 'flex';
+      document.getElementById('cartItems').style.display  = 'none';
+      document.getElementById('cartFooter').style.display = 'none';
+      return;
+    }
+
+    document.getElementById('cartEmpty').style.display  = 'none';
+    document.getElementById('cartItems').style.display  = 'flex';
+    document.getElementById('cartFooter').style.display = 'block';
+
+    document.getElementById('cartItems').innerHTML = cart.map(x => `
+      <div class="cart-item">
+        <div>
+          <div class="cart-item__cat">${x.category}</div>
+          <div class="cart-item__name">${x.name}</div>
+          <div class="cart-item__price">₸ ${x.price.toLocaleString('ru')}</div>
+        </div>
+        <button class="cart-item__rm" onclick="removeFromCart(${x.cartId})" title="Remove">✕</button>
+      </div>
+    `).join('');
+
+    document.getElementById('cartTotal').textContent = '₸ ' + total.toLocaleString('ru');
+  }
+
+  function scrollToCart() {
+    document.getElementById('cartSidebar').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  
+  //  TOAST
+  
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  
+  //  BLACK FRIDAY COUNTDOWN TIMER
+  
+  function updateTimer() {
+    const end = new Date();
+    end.setMonth(11); end.setDate(29);
+    end.setHours(23, 59, 59, 0);
+    if (end < new Date()) end.setFullYear(end.getFullYear() + 1);
+
+    const diff = Math.max(0, end - new Date());
+    const pad  = n => String(n).padStart(2, '0');
+
+    document.getElementById('t-d').textContent = pad(Math.floor(diff / 86400000));
+    document.getElementById('t-h').textContent = pad(Math.floor((diff % 86400000) / 3600000));
+    document.getElementById('t-m').textContent = pad(Math.floor((diff % 3600000) / 60000));
+    document.getElementById('t-s').textContent = pad(Math.floor((diff % 60000) / 1000));
+  }
+  updateTimer();
+  setInterval(updateTimer, 1000);
+
+  
+  //  INIT
+  
+  renderProducts(products);
+  renderCart();
+  </script>
+
+</body>
+</html>

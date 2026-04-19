@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout — NOIR Fine Dining</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .page-hero {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 5rem 0 3rem;
+    }
+    .page-hero__eyebrow { margin-bottom: .5rem; }
+    .page-hero__title {
+      font-family: var(--f-display);
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 300; line-height: 1.1;
+    }
+    .page-hero__title em { color: var(--gold); font-style: italic; }
+
+    .checkout-layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 0;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* ── FORM PANEL ── */
+    .form-panel { padding: 3rem 3rem 4rem; border-right: 1px solid var(--border); }
+
+    .form-block { margin-bottom: 3rem; }
+    .form-block__title {
+      font-family: var(--f-display);
+      font-size: 1.3rem; font-weight: 400;
+      margin-bottom: 1.5rem;
+      padding-bottom: .75rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: .75rem;
+    }
+    .form-block__num {
+      width: 26px; height: 26px;
+      background: var(--gold); color: #0e0c0a;
+      border-radius: 50%;
+      font-family: var(--f-body);
+      font-size: .7rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { margin-bottom: 1.3rem; }
+
+    label {
+      display: block;
+      font-size: .65rem; font-weight: 500;
+      letter-spacing: .2em; text-transform: uppercase;
+      color: var(--dim); margin-bottom: .4rem;
+    }
+    input, select, textarea {
+      display: block; width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--white);
+      padding: .85rem 1rem;
+      font-family: var(--f-body); font-size: .9rem; font-weight: 300;
+      outline: none; appearance: none; -webkit-appearance: none;
+      transition: border-color .25s;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+    input.err  { border-color: #c4622d !important; }
+    input.ok   { border-color: #3a7a3a !important; }
+    select.err { border-color: #c4622d !important; }
+
+    .err-msg {
+      color: #c4622d; font-size: .7rem;
+      margin-top: .3rem; display: none;
+      letter-spacing: .03em;
+    }
+    .err-msg.show { display: block; }
+
+    /* Payment radio cards */
+    .pay-opts { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    .pay-radio { display: none; }
+    .pay-lbl {
+      display: flex; flex-direction: column;
+      align-items: center; gap: .5rem;
+      padding: 1.2rem;
+      background: var(--bg3); border: 1px solid var(--border);
+      cursor: pointer; text-align: center;
+      font-size: .82rem; color: var(--muted);
+      transition: all .25s;
+    }
+    .pay-lbl span { font-size: 1.8rem; }
+    .pay-radio:checked + .pay-lbl {
+      border-color: var(--gold);
+      background: rgba(201,168,76,.07);
+      color: var(--gold);
+    }
+
+    .submit-btn {
+      display: block; width: 100%; margin-top: 2rem;
+      background: var(--gold); color: #0e0c0a;
+      border: none; padding: 1.1rem;
+      font-family: var(--f-body); font-size: .85rem; font-weight: 600;
+      letter-spacing: .14em; text-transform: uppercase;
+      cursor: pointer; transition: background .25s;
+    }
+    .submit-btn:hover { background: var(--gold-lt); }
+
+    /* ── ORDER SUMMARY ── */
+    .summary-panel {
+      padding: 3rem 2rem;
+      background: #0b0a09;
+      position: sticky; top: 68px;
+      align-self: start;
+    }
+    .summary-panel h2 {
+      font-family: var(--f-display);
+      font-size: 1.2rem; font-weight: 400;
+      margin-bottom: 1.2rem;
+      padding-bottom: .75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .summary-list { display: flex; flex-direction: column; gap: .6rem; margin-bottom: 1rem; }
+    .summary-item {
+      display: flex; justify-content: space-between;
+      align-items: center; font-size: .84rem; gap: .5rem;
+    }
+    .summary-item__name { color: var(--muted); flex: 1; }
+    .summary-item__price { color: var(--gold); font-weight: 500; white-space: nowrap; }
+    hr.sum-hr { border: none; border-top: 1px solid var(--border); margin: .75rem 0; }
+    .summary-total {
+      display: flex; justify-content: space-between; align-items: baseline;
+    }
+    .summary-total__lbl { font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+    .summary-total__val { font-family: var(--f-display); font-size: 1.5rem; font-weight: 600; color: var(--gold); }
+    .summary-note {
+      margin-top: 1.5rem; font-size: .72rem; color: var(--dim);
+      line-height: 1.65; border-top: 1px solid var(--border); padding-top: 1rem;
+    }
+    .empty-order-msg { color: var(--dim); font-size: .85rem; text-align: center; padding: 1rem 0; }
+
+    /* ── SUCCESS OVERLAY ── */
+    .success-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.85); z-index: 500;
+      align-items: center; justify-content: center;
+    }
+    .success-overlay.show { display: flex; }
+    .success-box {
+      background: var(--bg3); border: 1px solid var(--gold);
+      padding: 3rem; text-align: center; max-width: 440px; width: 90%;
+      animation: popIn .4s ease;
+    }
+    @keyframes popIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
+    .success-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .success-title {
+      font-family: var(--f-display);
+      font-size: 1.6rem; font-weight: 400; color: var(--gold);
+      margin-bottom: .75rem;
+    }
+    .success-text { color: var(--muted); font-size: .88rem; line-height: 1.7; margin-bottom: 1.5rem; }
+    .success-home {
+      display: inline-block;
+      background: var(--gold); color: #0e0c0a;
+      padding: .75rem 2rem;
+      font-family: var(--f-body); font-size: .78rem; font-weight: 600;
+      letter-spacing: .12em; text-transform: uppercase;
+      text-decoration: none;
+    }
+
+    @media (max-width: 900px) {
+      .checkout-layout { grid-template-columns: 1fr; }
+      .form-panel { padding: 2rem 1.5rem; border-right: none; }
+      .summary-panel { position: static; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header__inner container">
+      <a href="index.html" class="logo"><span class="logo-mark">✦</span><span class="logo-text">NOIR</span></a>
+      <nav class="nav">
+        <ul class="nav__list">
+          <li><a href="index.html"   class="nav__link">Home</a></li>
+          <li><a href="order.html"   class="nav__link">Order</a></li>
+          <li><a href="contact.html" class="nav__link">Contact</a></li>
+        </ul>
+        <a href="order.html" class="btn btn--outline">← Back to Menu</a>
+      </nav>
+      <input type="checkbox" id="mob-toggle" class="mob-toggle" />
+      <label for="mob-toggle" class="burger"><span></span><span></span><span></span></label>
+      <nav class="nav-mob">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="order.html">Order</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- PAGE HERO -->
+  <div class="page-hero">
+    <div class="container">
+      <p class="eyebrow page-hero__eyebrow">Final Step</p>
+      <h1 class="page-hero__title">Checkout — <em>Оформление заказа</em></h1>
+    </div>
+  </div>
+
+  <div class="container" style="padding-top:0;padding-bottom:4rem">
+    <div class="checkout-layout">
+
+      <!-- FORM -->
+      <div class="form-panel">
+        <form id="checkoutForm" novalidate>
+
+          <!-- 1. Customer -->
+          <div class="form-block">
+            <div class="form-block__title">
+              <span class="form-block__num">1</span> Customer Details
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="firstName">First Name *</label>
+                <input type="text" id="firstName" placeholder="Arman" autocomplete="given-name" />
+                <div class="err-msg" id="err-firstName">Please enter your first name</div>
+              </div>
+              <div class="form-group">
+                <label for="lastName">Last Name *</label>
+                <input type="text" id="lastName" placeholder="Bekov" autocomplete="family-name" />
+                <div class="err-msg" id="err-lastName">Please enter your last name</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="email">Email *</label>
+              <input type="email" id="email" placeholder="you@example.com" autocomplete="email" />
+              <div class="err-msg" id="err-email">Please enter a valid email address</div>
+            </div>
+            <div class="form-group">
+              <label for="phone">Phone Number *</label>
+              <input type="tel" id="phone" placeholder="+7 727 345 6789" autocomplete="tel" />
+              <div class="err-msg" id="err-phone">Please enter your phone number</div>
+            </div>
+          </div>
+
+          <!-- 2. Delivery -->
+          <div class="form-block">
+            <div class="form-block__title">
+              <span class="form-block__num">2</span> Delivery Address
+            </div>
+            <div class="form-group">
+              <label for="address">Street &amp; Building *</label>
+              <input type="text" id="address" placeholder="12 Dostyk Avenue, apt. 5" autocomplete="street-address" />
+              <div class="err-msg" id="err-address">Please enter your delivery address</div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="city">City *</label>
+                <input type="text" id="city" placeholder="Almaty" autocomplete="address-level2" />
+                <div class="err-msg" id="err-city">Please enter your city</div>
+              </div>
+              <div class="form-group">
+                <label for="zip">ZIP Code</label>
+                <input type="text" id="zip" placeholder="050010" autocomplete="postal-code" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Payment -->
+          <div class="form-block">
+            <div class="form-block__title">
+              <span class="form-block__num">3</span> Payment Method
+            </div>
+            <div class="form-group">
+              <div class="pay-opts">
+                <div>
+                  <input type="radio" class="pay-radio" name="payment" id="pay-card" value="card" checked />
+                  <label class="pay-lbl" for="pay-card"><span></span>Card</label>
+                </div>
+                <div>
+                  <input type="radio" class="pay-radio" name="payment" id="pay-cash" value="cash" />
+                  <label class="pay-lbl" for="pay-cash"><span></span>Cash</label>
+                </div>
+              </div>
+              <div class="err-msg" id="err-payment">Please select a payment method</div>
+            </div>
+          </div>
+
+          <!-- Submit -->
+          <button type="submit" class="submit-btn">Confirm Order / Подтвердить заказ</button>
+
+        </form>
+      </div>
+
+      <!-- ORDER SUMMARY -->
+      <div class="summary-panel">
+        <h2>Your Order</h2>
+        <div class="summary-list" id="summaryList">
+          <p class="empty-order-msg" id="emptyMsg">No items in your order.</p>
+        </div>
+        <hr class="sum-hr" />
+        <div class="summary-total">
+          <span class="summary-total__lbl">Total</span>
+          <span class="summary-total__val" id="summaryTotal">₸ 0</span>
+        </div>
+        <div class="summary-note">
+          ✦ Delivery within Almaty city centre<br />
+          ✦ Estimated time: 45 – 60 minutes<br />
+          ✦ Minimum order: ₸ 5 000
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SUCCESS OVERLAY -->
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-box">
+      <div class="success-icon"></div>
+      <div class="success-title">Заказ успешно оформлен!</div>
+      <div class="success-text">
+        Thank you, <strong id="successName"></strong>!<br />
+        Your order has been received. Our team will contact you within 15 minutes to confirm delivery details.
+      </div>
+      <a class="success-home" href="index.html">Back to Home</a>
+    </div>
+  </div>
+
+  <script>
+  // ── LOAD CART FROM SESSION ──
+  const cart = JSON.parse(sessionStorage.getItem('noir_cart') || '[]');
+  const summaryList  = document.getElementById('summaryList');
+  const emptyMsg     = document.getElementById('emptyMsg');
+  const summaryTotal = document.getElementById('summaryTotal');
+
+  if (cart.length) {
+    emptyMsg.style.display = 'none';
+    let total = 0;
+    cart.forEach(item => {
+      total += item.price;
+      const div = document.createElement('div');
+      div.className = 'summary-item';
+      div.innerHTML = `
+        <span class="summary-item__name">${item.name}</span>
+        <span class="summary-item__price">₸ ${item.price.toLocaleString('ru')}</span>
+      `;
+      summaryList.appendChild(div);
+    });
+    summaryTotal.textContent = '₸ ' + total.toLocaleString('ru');
+  }
+
+  // ── VALIDATION HELPERS ──
+  function markField(id, isError, msg) {
+    const input  = document.getElementById(id);
+    const errEl  = document.getElementById('err-' + id);
+    if (!input) return;
+    input.classList.toggle('err', isError);
+    input.classList.toggle('ok',  !isError);
+    if (errEl) errEl.classList.toggle('show', isError);
+  }
+
+  function validateField(id, fn) {
+    const el  = document.getElementById(id);
+    if (!el) return true;
+    const ok = fn(el.value.trim());
+    markField(id, !ok);
+    return ok;
+  }
+
+  const rules = {
+    firstName: v => v.length >= 2,
+    lastName:  v => v.length >= 2,
+    email:     v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+    phone:     v => v.replace(/\D/g,'').length >= 10,
+    address:   v => v.length >= 5,
+    city:      v => v.length >= 2,
+  };
+
+  // Live validation on blur
+  Object.entries(rules).forEach(([id, fn]) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('blur', () => validateField(id, fn));
+  });
+
+  // Phone mask
+  document.getElementById('phone').addEventListener('input', function () {
+    let v = this.value.replace(/\D/g, '');
+    if (v.startsWith('8')) v = '7' + v.slice(1);
+    let out = '';
+    if (v.length > 0) out = '+7';
+    if (v.length > 1) out += ' (' + v.slice(1, 4);
+    if (v.length >= 4) out += ') ' + v.slice(4, 7);
+    if (v.length >= 7) out += '-' + v.slice(7, 9);
+    if (v.length >= 9) out += '-' + v.slice(9, 11);
+    this.value = out;
+  });
+
+  // ── FORM SUBMIT ──
+  document.getElementById('checkoutForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    let ok = true;
+
+    Object.entries(rules).forEach(([id, fn]) => {
+      if (!validateField(id, fn)) ok = false;
+    });
+
+    const payOk = document.querySelector('input[name="payment"]:checked');
+    document.getElementById('err-payment').classList.toggle('show', !payOk);
+    if (!payOk) ok = false;
+
+    if (ok) {
+      sessionStorage.removeItem('noir_cart');
+      const name = document.getElementById('firstName').value.trim();
+      document.getElementById('successName').textContent = name;
+      document.getElementById('successOverlay').classList.add('show');
+    } else {
+      const firstErr = document.querySelector('input.err');
+      if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+  </script>
+
+</body>
+</html>

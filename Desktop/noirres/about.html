@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — NOIR Fine Dining</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* page-specific additions */
+    .page-hero {
+      min-height: 50vh;
+      position: relative;
+      display: flex; align-items: flex-end;
+    }
+    .page-hero__media { position: absolute; inset: 0; z-index: 0; }
+    .page-hero__img   { object-position: center 30%; }
+    .page-hero__overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(14,12,10,1) 0%, rgba(14,12,10,.4) 100%);
+    }
+    .page-hero__content {
+      position: relative; z-index: 1;
+      padding: 4rem 0 3rem;
+    }
+    .page-hero__title {
+      font-family: var(--f-display);
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 300;
+      line-height: 1.1;
+      color: var(--white);
+    }
+    .page-hero__title em { color: var(--gold); font-style: italic; }
+
+    /* Team grid */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .team-card { position: relative; overflow: hidden; }
+    .team-card__img {
+      width: 100%; height: 400px;
+      object-fit: cover;
+      filter: brightness(.75) grayscale(.3);
+      transition: filter .5s ease, transform .5s ease;
+    }
+    .team-card:hover .team-card__img {
+      filter: brightness(.9) grayscale(0);
+      transform: scale(1.04);
+    }
+    .team-card__info {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 1.5rem;
+      background: linear-gradient(to top, rgba(14,12,10,.9), transparent);
+    }
+    .team-card__name {
+      font-family: var(--f-display);
+      font-size: 1.4rem; font-weight: 400;
+      margin-bottom: .2rem;
+    }
+    .team-card__role {
+      font-size: .68rem; letter-spacing: .18em;
+      text-transform: uppercase; color: var(--gold);
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+    }
+    .stat {
+      background: var(--bg3);
+      padding: 2.5rem 2rem;
+      text-align: center;
+    }
+    .stat__num {
+      font-family: var(--f-display);
+      font-size: 3.5rem; font-weight: 300;
+      color: var(--gold);
+      line-height: 1;
+      display: block;
+      margin-bottom: .4rem;
+    }
+    .stat__lbl {
+      font-size: .7rem; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--muted);
+    }
+
+    /* Awards list */
+    .awards { display: flex; flex-direction: column; gap: 1px; }
+    .award {
+      background: var(--bg3);
+      padding: 1.5rem 2rem;
+      display: flex; align-items: center; gap: 2rem;
+      transition: background var(--trans);
+    }
+    .award:hover { background: var(--bg2); }
+    .award__year {
+      font-family: var(--f-display);
+      font-size: 1.5rem; color: var(--gold);
+      min-width: 60px;
+    }
+    .award__text { flex: 1; }
+    .award__name { font-size: 1rem; font-weight: 400; margin-bottom: .2rem; }
+    .award__org  { font-size: .78rem; color: var(--dim); }
+
+    @media (max-width: 899px) {
+      .team-grid  { grid-template-columns: 1fr 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 599px) {
+      .team-grid  { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .team-card__img { height: 300px; }
+      .award { flex-direction: column; gap: .5rem; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header__inner container">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">✦</span>
+        <span class="logo-text">NOIR</span>
+      </a>
+      <nav class="nav">
+        <ul class="nav__list">
+          <li><a href="index.html"   class="nav__link">Home</a></li>
+          <li><a href="about.html"   class="nav__link nav__link--active">About</a></li>
+          <li><a href="menu.html"    class="nav__link">Menu</a></li>
+          <li><a href="order.html"   class="nav__link">Order 🛒</a></li>
+          <li><a href="contact.html" class="nav__link">Contact</a></li>
+        </ul>
+        <a href="contact.html" class="btn btn--outline">Reserve a Table</a>
+      </nav>
+      <input type="checkbox" id="mob-toggle" class="mob-toggle" />
+      <label for="mob-toggle" class="burger"><span></span><span></span><span></span></label>
+      <nav class="nav-mob">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="menu.html">Menu</a></li>
+          <li><a href="order.html">Order 🛒</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Page Hero -->
+    <section class="page-hero">
+      <div class="page-hero__media">
+        <img src="https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=1600&q=80&auto=format&fit=crop"
+             alt="NOIR interior" class="page-hero__img" />
+        <div class="page-hero__overlay"></div>
+      </div>
+      <div class="container page-hero__content">
+        <p class="eyebrow">Our Story</p>
+        <h1 class="page-hero__title">Born from a Passion<br /><em>for Perfect Food</em></h1>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat"><span class="stat__num">12</span><span class="stat__lbl">Years Open</span></div>
+      <div class="stat"><span class="stat__num">48K</span><span class="stat__lbl">Happy Guests</span></div>
+      <div class="stat"><span class="stat__num">200+</span><span class="stat__lbl">Wines &amp; Spirits</span></div>
+      <div class="stat"><span class="stat__num">7</span><span class="stat__lbl">Awards Won</span></div>
+    </div>
+
+    <!-- Story -->
+    <section class="section">
+      <div class="container about__grid">
+        <div class="about__visual">
+          <img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=800&q=80&auto=format&fit=crop"
+               alt="Chef at work" class="about__img" />
+        </div>
+        <div class="about__text">
+          <p class="eyebrow">The Beginning</p>
+          <h2 class="section-title">A Vision Born<br /><em>in Almaty</em></h2>
+          <p class="body-text">NOIR was founded in 2018 by Chef Arman Bekov, a Kazakhstan-born culinary artist who trained in Paris, Tokyo, and Copenhagen before returning home to create something entirely his own.</p>
+          <p class="body-text">The vision was simple yet ambitious: to bring world-class fine dining to Central Asia using the finest local ingredients, reimagined through the lens of classical French and modern Nordic cuisine.</p>
+          <p class="body-text">Today, NOIR is considered one of the top ten restaurants in Kazakhstan and has been recommended by the Michelin Guide for three consecutive years.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Team -->
+    <section class="section" style="background:var(--bg2);padding-top:80px;padding-bottom:80px;">
+      <div class="container">
+        <div class="sec-header">
+          <p class="eyebrow">The People</p>
+          <h2 class="section-title">Meet Our <em>Team</em></h2>
+        </div>
+        <div class="team-grid">
+          <div class="team-card">
+            <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=600&q=80&auto=format&fit=crop" alt="Executive Chef Arman" class="team-card__img" />
+            <div class="team-card__info">
+              <div class="team-card__name">Arman Bekov</div>
+              <div class="team-card__role">Executive Chef &amp; Founder</div>
+            </div>
+          </div>
+          <div class="team-card">
+            <img src="https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?w=600&q=80&auto=format&fit=crop" alt="Sous Chef" class="team-card__img" />
+            <div class="team-card__info">
+              <div class="team-card__name">Marie Dupont</div>
+              <div class="team-card__role">Head Pastry Chef</div>
+            </div>
+          </div>
+          <div class="team-card">
+            <img src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=600&q=80&auto=format&fit=crop" alt="Sommelier" class="team-card__img" />
+            <div class="team-card__info">
+              <div class="team-card__name">Damir Seitkali</div>
+              <div class="team-card__role">Head Sommelier</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Awards -->
+    <section class="section">
+      <div class="container">
+        <div class="sec-header">
+          <p class="eyebrow">Recognition</p>
+          <h2 class="section-title">Our <em>Awards</em></h2>
+        </div>
+        <div class="awards">
+          <div class="award">
+            <div class="award__year">2024</div>
+            <div class="award__text">
+              <div class="award__name">Best Fine Dining Restaurant in Central Asia</div>
+              <div class="award__org">Asia's 50 Best Restaurants</div>
+            </div>
+            <span style="color:var(--gold);font-size:1.4rem">✦</span>
+          </div>
+          <div class="award">
+            <div class="award__year">2023</div>
+            <div class="award__text">
+              <div class="award__name">Michelin Guide Recommended — 3rd Consecutive Year</div>
+              <div class="award__org">Michelin Guide</div>
+            </div>
+            <span style="color:var(--gold);font-size:1.4rem">✦</span>
+          </div>
+          <div class="award">
+            <div class="award__year">2022</div>
+            <div class="award__text">
+              <div class="award__name">Excellence in Hospitality Award</div>
+              <div class="award__org">Kazakhstan Restaurant Association</div>
+            </div>
+            <span style="color:var(--gold);font-size:1.4rem">✦</span>
+          </div>
+          <div class="award">
+            <div class="award__year">2021</div>
+            <div class="award__text">
+              <div class="award__name">Best Chef of the Year — Chef Arman Bekov</div>
+              <div class="award__org">Central Asian Culinary Federation</div>
+            </div>
+            <span style="color:var(--gold);font-size:1.4rem">✦</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div class="footer__brand">
+        <div class="logo" style="margin-bottom:1rem"><span class="logo-mark">✦</span><span class="logo-text">NOIR</span></div>
+        <p class="footer__tagline">Fine Dining Restaurant<br />Almaty, Kazakhstan</p>
+        <div class="footer__social">
+          <a href="#" class="soc">IG</a><a href="#" class="soc">FB</a><a href="#" class="soc">TA</a>
+        </div>
+      </div>
+      <div class="footer__col">
+        <h4 class="footer__h">Navigation</h4>
+        <ul class="footer__ul">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="menu.html">Menu</a></li>
+          <li><a href="order.html">Order 🛒</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4 class="footer__h">Hours</h4>
+        <ul class="footer__ul footer__hours">
+          <li><span>Mon – Thu</span><span>18:00 – 23:00</span></li>
+          <li><span>Fri – Sat</span><span>17:00 – 00:00</span></li>
+          <li><span>Sunday</span><span>17:00 – 22:00</span></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4 class="footer__h">Contact</h4>
+        <ul class="footer__ul">
+          <li>12 Dostyk Avenue, Almaty</li>
+          <li><a href="tel:+77273456789">+7 727 345 6789</a></li>
+          <li><a href="/cdn-cgi/l/email-protection#d2bab7bebebd92bcbdbba0fcb9a8"><span class="__cf_email__" data-cfemail="82eae7eeeeedc2ecedebf0ace9f8">[email&#160;protected]</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <div class="container footer__bottom-inner">
+        <p>© 2025 NOIR Fine Dining

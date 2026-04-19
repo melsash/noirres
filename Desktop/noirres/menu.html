@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menu — NOIR Fine Dining</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .page-hero {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 8rem 0 4rem;
+      text-align: center;
+    }
+    .page-hero__title {
+      font-family: var(--f-display);
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      font-weight: 300;
+    }
+    .page-hero__title em { color: var(--gold); font-style: italic; }
+
+    /* Category tabs — Flexbox */
+    .menu-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .menu-tab {
+      padding: 1rem 2rem;
+      font-size: .72rem;
+      font-weight: 500;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      cursor: default;
+      white-space: nowrap;
+      transition: color var(--trans), border-color var(--trans);
+    }
+    .menu-tab:hover,
+    .menu-tab--active { color: var(--gold); border-bottom-color: var(--gold); }
+
+    /* Menu section */
+    .menu-cat { padding: 4rem 0; border-bottom: 1px solid var(--border); }
+    .menu-cat__title {
+      font-family: var(--f-display);
+      font-size: 2rem;
+      font-weight: 400;
+      margin-bottom: .4rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .menu-cat__title::after {
+      content: '';
+      flex: 1; height: 1px;
+      background: var(--border);
+    }
+    .menu-cat__sub {
+      color: var(--dim);
+      font-size: .82rem;
+      margin-bottom: 2.5rem;
+      letter-spacing: .06em;
+    }
+
+    /* Menu items grid */
+    .menu-items {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: var(--border);
+    }
+    .menu-item {
+      background: var(--bg2);
+      padding: 1.5rem;
+      display: flex;
+      gap: 1.2rem;
+      align-items: flex-start;
+      transition: background var(--trans);
+    }
+    .menu-item:hover { background: var(--bg3); }
+    .menu-item__img {
+      width: 80px; height: 80px;
+      object-fit: cover;
+      flex-shrink: 0;
+      filter: brightness(.85);
+    }
+    .menu-item__body { flex: 1; }
+    .menu-item__name {
+      font-family: var(--f-display);
+      font-size: 1.1rem;
+      font-weight: 400;
+      margin-bottom: .3rem;
+      color: var(--white);
+    }
+    .menu-item__desc {
+      font-size: .8rem;
+      color: var(--muted);
+      line-height: 1.65;
+      margin-bottom: .5rem;
+    }
+    .menu-item__tags {
+      display: flex; gap: .4rem; flex-wrap: wrap;
+    }
+    .menu-item__tag {
+      font-size: .6rem; font-weight: 500;
+      letter-spacing: .12em; text-transform: uppercase;
+      padding: .2rem .5rem;
+      border: 1px solid var(--border);
+      color: var(--dim);
+    }
+    .menu-item__price {
+      font-family: var(--f-display);
+      font-size: 1.2rem;
+      color: var(--gold);
+      white-space: nowrap;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    /* Tasting menu highlight */
+    .tasting-box {
+      background: linear-gradient(135deg, #1a1400 0%, var(--bg3) 100%);
+      border: 1px solid rgba(201,168,76,.25);
+      padding: 3rem;
+      text-align: center;
+      margin-top: 4rem;
+    }
+    .tasting-box__price {
+      font-family: var(--f-display);
+      font-size: 3rem;
+      color: var(--gold);
+      display: block;
+      margin: 1rem 0;
+    }
+    .tasting-courses {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      margin: 1.5rem 0;
+      flex-wrap: wrap;
+    }
+    .tasting-course {
+      font-size: .75rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex; align-items: center; gap: .4rem;
+    }
+    .tasting-course::before { content: '✦'; color: var(--gold); font-size: .5rem; }
+
+    @media (max-width: 767px) {
+      .menu-items { grid-template-columns: 1fr; }
+      .tasting-box { padding: 2rem 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header__inner container">
+      <a href="index.html" class="logo"><span class="logo-mark">✦</span><span class="logo-text">NOIR</span></a>
+      <nav class="nav">
+        <ul class="nav__list">
+          <li><a href="index.html"   class="nav__link">Home</a></li>
+          <li><a href="about.html"   class="nav__link">About</a></li>
+          <li><a href="menu.html"    class="nav__link nav__link--active">Menu</a></li>
+          <li><a href="contact.html" class="nav__link">Contact</a></li>
+        </ul>
+        <a href="contact.html" class="btn btn--outline">Reserve a Table</a>
+      </nav>
+      <input type="checkbox" id="mob-toggle" class="mob-toggle" />
+      <label for="mob-toggle" class="burger"><span></span><span></span><span></span></label>
+      <nav class="nav-mob">
+        <ul>
+          <li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li>
+          <li><a href="menu.html">Menu</a></li><li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="page-hero">
+      <p class="eyebrow">Seasonal · 2025</p>
+      <h1 class="page-hero__title">Our <em>Menu</em></h1>
+      <p style="color:var(--muted);margin-top:.75rem;font-size:.9rem">All dishes prepared fresh daily · Allergen information available on request</p>
+    </section>
+
+    <!-- Category tabs (visual only, CSS) -->
+    <div class="menu-tabs">
+      <div class="menu-tab menu-tab--active">Starters</div>
+      <div class="menu-tab">Mains</div>
+      <div class="menu-tab">Pasta &amp; Risotto</div>
+      <div class="menu-tab">Desserts</div>
+      <div class="menu-tab">Wine &amp; Drinks</div>
+    </div>
+
+    <div class="container">
+
+      <!-- STARTERS -->
+      <div class="menu-cat">
+        <h2 class="menu-cat__title">Starters</h2>
+        <p class="menu-cat__sub">Cold &amp; warm appetisers to begin your journey</p>
+        <div class="menu-items">
+          <div class="menu-item">
+            <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=200&q=80&auto=format&fit=crop" alt="Salmon Tartare" class="menu-item__img" />
+            <div class="menu-item__body">
+              <div class="menu-item__name">Norwegian Salmon Tartare</div>
+              <p class="menu-item__desc">Hand-cut salmon, avocado mousse, yuzu gel, tobiko, sesame tuile</p>
+              <div class="menu-item__tags"><span class="menu-item__tag">GF</span><span class="menu-item__tag">Raw</span></div>
+            </div>
+            <span class="menu-item__price">₸ 7 200</span>
+          </div>
+          <div class="menu-item">
+            <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=200&q=80&auto=format&fit=crop" alt="Lobster Bisque" class="menu-item__img" />
+            <div class="menu-item__body">
+              <div class="menu-item__name">Atlantic Lobster Bisque</div>
+              <p class="menu-item__desc">Cognac cream, tarragon oil, lobster claw, sourdough croutons</p>
+              <div class="menu-item__tags"><span class="menu-item__tag">Shellfish</span></div>
+            </div>
+            <span class="menu-item__price">₸ 6 800</span>
+          </div>
+          <div class="menu-item">
+            <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=200&q=80&auto=format&fit=crop" alt="Foie Gras" class="menu-item__img" />
+            <div class="menu-item__body">
+              <div class="menu-item__name">Seared Foie Gras</div>
+              <p class="menu-item__desc">Sichuan brioche, fig jam, balsamic reduction, micro herbs</p>
+              <div class="menu-item__tags"><span class="menu-item__tag">Signature</span></div>
+            </div>
+            <span class="menu-item__price">₸ 9 400</span>
+          </div>
+          <div class="menu-item">
+            <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=200&q=80&auto=format&fit=crop" alt="Burrata" class="menu-item__img" />
+            <div class="menu-item__body">
+              <div class="menu-item__name">Burrata &amp; Heirloom Tomatoes</div>
+              <p class="menu-item__desc">Fresh burrata, roasted heirlooms, basil oil, Modena balsamic</p>
+              <div class="menu-item__tags"><span class="menu-item__tag">Veg</span><span class="menu-item__tag">GF</span></div>
+            </div>
+            <span class="menu-item__price">₸ 5 600</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAINS -->
+      <div class="menu-cat">
+        <h2 class="menu-cat__title">Mains</h2>
+        <p class="menu-cat__sub">The centrepiece of your evening</p>
+        <div class="menu-items">
+          <div class="menu-item">
+            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&q=80&auto=format&fit=crop" alt="Wagyu" class="menu-item__img" />
+            <div class="menu-item__body">
+              <div class="menu-item__name">A5 Wagyu Striploin</div>
+              <p class="menu-item__desc">Bone marrow jus, charred shallots, truffle purée, crispy capers</p>
+              <div class="menu-item__tags"><span class="menu-item__tag">Chef's Pick</span><span class="menu-item__tag">GF</span></div>
+            </div>
+            <span class="menu-item__price">₸ 24 900</span>
+          </div>
+          <div class="menu-item">
+            <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=200&q=80&auto=format&fit=crop" alt="Duck" class="menu-item__img" />
+            <div class="menu-item__body">
+              <div class="menu-item__name">Confit Duck Leg</div>
+              <p class="menu-item__desc">Cherry gastrique, lentils du Puy, wilted spinach, duck skin crumble</p>
+              <div class="menu-item__tags"><span class="menu-item__tag">GF</span></div>
+            </div>
+            <span class="menu-item__price">₸ 11 200</span>
+          </div>
+          <div class="menu-item">
+            <img src="https://images.unsplash.com/photo-1519984388953-d2406bc725e1?w=200&q=80&auto=format&fit=crop" alt="Sea Bass" class="menu-item__img" />
+            <div class="menu-item__body">
+              <div class="menu-item__name">Pan-Seared Sea Bass</div>
+              <p class="menu-item__desc">Saffron velouté, fennel confit, cherry tomatoes, crispy capers</p>
+              <div class="menu-item__tags"><span class="menu-item__tag">Seasonal</span><span class="menu-item__tag">GF</span></div>
+            </div>
+            <span class="menu-item__price">₸ 13 800</span>
+          </div>
+          <div class="menu-item">
+            <img src="https://images.unsplash.com/photo-1432139509613-5c4255815697?w=200&q=80&auto=format&fit=crop" alt="Lamb" class="menu-item__img" />
+            <div class="menu-item__body">
+              <div class="menu-item__name">Rack of Lamb</div>
+              <p class="menu-item__desc">Herb crust, ratatouille, rosemary jus, roasted garlic pomme</p>
+              <div class="menu-item__tags"><span class="menu-item__tag">Signature</span></div>
+            </div>
+            <span class="menu-item__price">₸ 18 400</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DESSERTS -->
+      <div class="menu-cat">
+        <h2 class="menu-cat__title">Desserts</h2>
+        <p class="menu-cat__sub">The perfect sweet finale</p>
+        <div class="menu-items">
+          <div class="menu-item">
+            <img src="https://images.unsplash.com/photo-1470124182917-cc6e71b22ecc?w=200&q=80&auto=format&fit=crop" alt="Chocolate Fondant" class="menu-item__img" />
+            <div class="menu-item__body">
+              <div class="menu-item__name">Dark Chocolate Fondant</div>
+              <p class="menu-item__desc">70% Valrhona, salted caramel centre, vanilla Chantilly, gold praline</p>
+              <div class="menu-item__tags"><span class="menu-item__tag">Veg</span></div>
+            </div>
+            <span class="menu-item__price">₸ 4 600</span>
+          </div>
+          <div class="menu-item">
+            <img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=200&q=80&auto=format&fit=crop" alt="Crème Brûlée" class="menu-item__img" />
+            <div class="menu-item__body">
+              <div class="menu-item__name">Tahitian Vanilla Crème Brûlée</div>
+              <p class="menu-item__desc">Classic French custard, caramelised sugar shell, fresh berries</p>
+              <div class="menu-item__tags"><span class="menu-item__tag">Veg</span><span class="menu-item__tag">GF</span></div>
+            </div>
+            <span class="menu-item__price">₸ 3 800</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tasting Menu highlight -->
+      <div class="tasting-box">
+        <p class="eyebrow" style="justify-content:center;display:flex">Chef's Tasting Menu</p>
+        <h2 class="section-title">The Full <em>NOIR Experience</em></h2>
+        <span class="tasting-box__price">₸ 48 000 <span style="font-size:1rem;color:var(--muted)">per person</span></span>
+        <div class="tasting-courses">
+          <span class="tasting-course">Amuse Bouche</span>
+          <span class="tasting-course">Cold Starter</span>
+          <span class="tasting-course">Warm Starter</span>
+          <span class="tasting-course">Fish Course</span>
+          <span class="tasting-course">Sorbet</span>
+          <span class="tasting-course">Main Course</span>
+          <span class="tasting-course">Cheese Board</span>
+          <span class="tasting-course">Dessert</span>
+          <span class="tasting-course">Petit Fours</span>
+        </div>
+        <p style="color:var(--muted);font-size:.85rem;margin-bottom:2rem">Slash pairing available for ₸ 22 000 per person · Minimum 2 guests · 48-hour advance booking required</p>
+        <a href="contact.html" class="btn btn--gold">Reserve the Tasting Experience</a>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div class="footer__brand">
+        <div class="logo" style="margin-bottom:1rem"><span class="logo-mark">✦</span><span class="logo-text">NOIR</span></div>
+        <p class="footer__tagline">Fine Dining Restaurant<br />Almaty, Kazakhstan</p>
+        <div class="footer__social"><a href="#" class="soc">IG</a><a href="#" class="soc">FB</a><a href="#" class="soc">TA</a></div>
+      </div>
+      <div class="footer__col">
+        <h4 class="footer__h">Navigation</h4>
+        <ul class="footer__ul">
+          <li><a href="index.html">Home</a></li><li><a href="about.html">About</a></li>
+          <li><a href="menu.html">Menu</a></li><li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4 class="footer__h">Hours</h4>
+        <ul class="footer__ul footer__hours">
+          <li><span>Mon – Thu</span><span>18:00 – 23:00</span></li>
+          <li><span>Fri – Sat</span><span>17:00 – 00:00</span></li>
+          <li><span>Sunday</span><span>17:00 – 22:00</span></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <h4 class="footer__h">Contact</h4>
+        <ul class="footer__ul">
+          <li>12 Dostyk Avenue, Almaty</li>
+          <li><a href="tel:+77273456789">+7 727 345 6789</a></li>
+          <li><a href="/cdn-cgi/l/email-protection#fc9499909093bc9293958ed29786"><span class="__cf_email__" data-cfemail="6c04090000032c0203051e420716">a@gmail.com</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <div class="container footer__bottom-inner">
+        <p>© 2025 NOIR Fine Dining
